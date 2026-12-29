@@ -1,0 +1,575 @@
+{
+  "_comment": "Example only. All products, suppliers, URLs and prices below are made up to show the format. Fill one record per product. Leave unknown values empty and list them in gmc_audit.",
+  "run": {
+    "niche": "minimalist women's loungewear and home lighting (example)",
+    "target_country": "GB",
+    "currency": "GBP",
+    "language": "en-GB",
+    "store_brand": "YourBrand",
+    "business_model": "dropshipping",
+    "exchange_rate": "1 USD = 0.79 GBP (checked 2026-12-29)",
+    "created_on": "2026-12-29",
+    "vat_rate_pct": 20,
+    "payment_fee_pct": 3
+  },
+  "categories": [
+    {
+      "name": "Linen Shirts",
+      "product_type": "Loungewear > Linen Shirts",
+      "google_product_category": {
+        "id": "1604",
+        "path": "Apparel & Accessories > Clothing"
+      },
+      "shopify_category": "Apparel & Accessories > Clothing > Clothing Tops > Shirts",
+      "why": "Rising UK search interest Apr–Aug; Amazon UK bestsellers dominated by unbranded listings."
+    },
+    {
+      "name": "Table Lamps",
+      "product_type": "Home Lighting > Table Lamps",
+      "google_product_category": {
+        "id": "",
+        "path": "Home & Garden > Lighting > Lamps"
+      },
+      "shopify_category": "Home & Garden > Lighting > Lamps",
+      "why": "Evergreen demand; many generic suppliers with UK warehouses."
+    }
+  ],
+  "products": [
+    {
+      "sku": "PF-LIN-001",
+      "item_group_id": "PF-LIN-001",
+      "category": "Linen Shirts",
+      "product_type": "Loungewear > Linen Shirts",
+      "google_product_category": {
+        "id": "1604",
+        "path": "Apparel & Accessories > Clothing"
+      },
+      "shopify_category": "Apparel & Accessories > Clothing > Clothing Tops > Shirts",
+      "title": "YourBrand Women's Relaxed Linen Blend Shirt Long Sleeve Button Up",
+      "handle": "womens-relaxed-linen-blend-shirt",
+      "description": "A relaxed, breathable shirt in a soft linen and cotton blend, cut for an easy oversized fit. Wear it buttoned, open over a vest, or tied at the waist. Features a classic collar, button front, curved hem and single chest pocket. Machine wash cold, hang to dry.",
+      "product_highlights": [
+        "Breathable 55% linen, 45% cotton blend",
+        "Relaxed oversized fit with dropped shoulders",
+        "Curved hem and single chest pocket",
+        "Machine washable at 30°C"
+      ],
+      "product_details": [
+        {
+          "section": "General",
+          "name": "Fabric",
+          "value": "55% Linen, 45% Cotton"
+        },
+        {
+          "section": "General",
+          "name": "Fit",
+          "value": "Relaxed"
+        },
+        {
+          "section": "Care",
+          "name": "Washing",
+          "value": "Machine wash 30°C"
+        }
+      ],
+      "brand": "YourBrand",
+      "gtin": "",
+      "mpn": "",
+      "identifier_exists": "no",
+      "condition": "new",
+      "availability": "in_stock",
+      "gender": "female",
+      "age_group": "adult",
+      "size_system": "UK",
+      "size_type": "regular",
+      "material": "Linen/Cotton",
+      "pattern": "Solid",
+      "multipack": "",
+      "is_bundle": false,
+      "adult": false,
+      "certification": "",
+      "energy_efficiency_class": "",
+      "unit_pricing_measure": "",
+      "dimensions": {
+        "length": "",
+        "width": "",
+        "height": "",
+        "unit": "cm"
+      },
+      "weight": {
+        "value": 220,
+        "unit": "g"
+      },
+      "options": [
+        {
+          "name": "Color",
+          "values": [
+            "White",
+            "Sage Green"
+          ]
+        },
+        {
+          "name": "Size",
+          "values": [
+            "S",
+            "M"
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "sku": "PF-LIN-001-WHT-S",
+          "options": {
+            "Color": "White",
+            "Size": "S"
+          },
+          "color": "White",
+          "size": "S",
+          "price": 29.99,
+          "compare_at_price": "",
+          "cost": 9.4,
+          "gtin": "",
+          "weight_grams": 220,
+          "image": "https://example.com/images/linen-shirt-white.jpg"
+        },
+        {
+          "sku": "PF-LIN-001-WHT-M",
+          "options": {
+            "Color": "White",
+            "Size": "M"
+          },
+          "color": "White",
+          "size": "M",
+          "price": 29.99,
+          "compare_at_price": "",
+          "cost": 9.4,
+          "gtin": "",
+          "weight_grams": 230,
+          "image": "https://example.com/images/linen-shirt-white.jpg"
+        },
+        {
+          "sku": "PF-LIN-001-SGE-S",
+          "options": {
+            "Color": "Sage Green",
+            "Size": "S"
+          },
+          "color": "Sage Green",
+          "size": "S",
+          "price": 29.99,
+          "compare_at_price": "",
+          "cost": 9.4,
+          "gtin": "",
+          "weight_grams": 220,
+          "image": "https://example.com/images/linen-shirt-sage.jpg"
+        },
+        {
+          "sku": "PF-LIN-001-SGE-M",
+          "options": {
+            "Color": "Sage Green",
+            "Size": "M"
+          },
+          "color": "Sage Green",
+          "size": "M",
+          "price": 29.99,
+          "compare_at_price": "",
+          "cost": 9.4,
+          "gtin": "",
+          "weight_grams": 230,
+          "image": "https://example.com/images/linen-shirt-sage.jpg"
+        }
+      ],
+      "images": [
+        "https://example.com/images/linen-shirt-white.jpg",
+        "https://example.com/images/linen-shirt-sage.jpg",
+        "https://example.com/images/linen-shirt-detail.jpg"
+      ],
+      "images_note": "Supplier images, for reference. Replace with own photos before publishing.",
+      "tags": [
+        "loungewear",
+        "linen",
+        "womens shirts"
+      ],
+      "seo_title": "Women's Relaxed Linen Blend Shirt | YourBrand",
+      "seo_description": "Breathable linen and cotton blend shirt with a relaxed fit. Available in white and sage green, sizes S–M.",
+      "pricing": {
+        "supplier_price": 8.2,
+        "supplier_currency": "USD",
+        "shipping_cost": 3.7,
+        "landed_cost": 9.4,
+        "market_prices": [
+          {
+            "source": "Amazon UK",
+            "url": "https://example.com/amazon-uk/linen-shirt",
+            "price": 27.99,
+            "checked_on": "2026-12-29"
+          },
+          {
+            "source": "Google Shopping UK",
+            "url": "https://example.com/shopping/linen-shirt",
+            "price": 32.0,
+            "checked_on": "2026-12-29"
+          },
+          {
+            "source": "Competitor Shopify store",
+            "url": "https://example.com/store/linen-shirt",
+            "price": 34.95,
+            "checked_on": "2026-12-29"
+          }
+        ],
+        "market_low": 27.99,
+        "market_median": 32.0,
+        "market_high": 34.95,
+        "suggested_price": 29.99,
+        "compare_at_price": "",
+        "price_basis": "Just below the UK median of 3 retail listings checked; inside the market range."
+      },
+      "competitor_analysis": {
+        "competitors": [
+          {
+            "name": "Amazon UK unbranded listing",
+            "url": "https://example.com/amazon-uk/linen-shirt",
+            "price": 27.99,
+            "rating": "4.3★ (1,200 reviews)",
+            "positioning": "Cheapest; generic photos",
+            "weakness": "Reviews mention thin fabric and loose threads"
+          },
+          {
+            "name": "UK boutique Shopify store",
+            "url": "https://example.com/store/linen-shirt",
+            "price": 34.95,
+            "rating": "4.8★ (85 reviews)",
+            "positioning": "Lifestyle brand, styled photos, free UK returns",
+            "weakness": "Only 2 colours, sizes sell out"
+          },
+          {
+            "name": "High-street chain",
+            "url": "https://example.com/highstreet/linen-shirt",
+            "price": 32.0,
+            "rating": "n/a",
+            "positioning": "Trusted name, 100% linen",
+            "weakness": "Higher price, no oversized fit"
+          }
+        ],
+        "price_position": "mid-market",
+        "our_angle": "Relaxed oversized fit and a sage colour the cheaper listings lack; better photos and size guide than Amazon sellers.",
+        "verdict": "Validated: steady UK demand, room to beat Amazon on quality presentation at a similar price."
+      },
+      "review_insights": {
+        "praise": [
+          "Soft after washing",
+          "Flattering relaxed fit",
+          "Breathable in summer"
+        ],
+        "complaints": [
+          "Sizes run large",
+          "Thin fabric on cheapest listings",
+          "Creases easily"
+        ]
+      },
+      "supplier_reliability": {
+        "score": 4,
+        "notes": "Store 5 years, 96.8% positive, real customer photos match"
+      },
+      "seasonality": "Peaks Apr–Aug in the UK; steady the rest of the year",
+      "bundle_ideas": [
+        "Matching linen trousers",
+        "Buy 2 colours, save 10%"
+      ],
+      "seo": {
+        "primary_keyword": "womens linen shirt",
+        "secondary_keywords": [
+          "oversized linen shirt",
+          "linen blend shirt women uk",
+          "relaxed fit shirt"
+        ]
+      },
+      "ad_angle": "Relaxed linen blend shirt in sage green, UK sizes 6–18",
+      "price_band": "25-50",
+      "season_label": "summer",
+      "launch_priority": "hero",
+      "sourcing": {
+        "source": "AliExpress",
+        "url": "https://example.com/supplier/item/123",
+        "supplier": "Example Apparel Store",
+        "supplier_sku": "123",
+        "ships_from": "CN",
+        "delivery_days_to_country": "8-12",
+        "moq": 1,
+        "private_label": "unknown",
+        "alternate_suppliers": [
+          "https://example.com/supplier/item/456"
+        ],
+        "demand_signals": "3.1k orders, 4.6★; Amazon UK similar items in top 100 Women's Shirts",
+        "checked_on": "2026-12-29"
+      },
+      "scores": {
+        "demand": 4,
+        "trend": 4,
+        "margin": 5,
+        "competition": 3,
+        "wow": 3,
+        "perceived_value": 4,
+        "shipping": 4,
+        "returns_risk": 3,
+        "brandability": 4,
+        "gmc_readiness": 4,
+        "total": 38
+      },
+      "compliance": {
+        "non_branded_check": "pass",
+        "notes": ""
+      },
+      "gmc_audit": {
+        "status": "needs_owner_input",
+        "missing_required": [],
+        "missing_recommended": [],
+        "owner_to_supply": [
+          "link (after import)",
+          "own product photos"
+        ],
+        "flags": []
+      }
+    },
+    {
+      "sku": "PF-LMP-001",
+      "item_group_id": "",
+      "category": "Table Lamps",
+      "product_type": "Home Lighting > Table Lamps",
+      "google_product_category": {
+        "id": "",
+        "path": "Home & Garden > Lighting > Lamps"
+      },
+      "shopify_category": "Home & Garden > Lighting > Lamps",
+      "title": "YourBrand Mushroom Table Lamp Opal Glass Shade E14 35cm White",
+      "handle": "mushroom-table-lamp-opal-glass-white",
+      "description": "A soft, glowing mushroom lamp with an opal glass shade and a solid metal base. Gives warm ambient light for bedside tables, desks and shelves. Uses one E14 bulb (not included), inline on/off switch, 1.5 m fabric cable with UK plug.",
+      "product_highlights": [
+        "Opal glass shade for soft, even light",
+        "Height 35 cm, shade diameter 25 cm",
+        "E14 socket, max 25 W (LED recommended)",
+        "1.5 m cable with UK plug and inline switch"
+      ],
+      "product_details": [
+        {
+          "section": "Electrical",
+          "name": "Socket",
+          "value": "E14"
+        },
+        {
+          "section": "Electrical",
+          "name": "Max wattage",
+          "value": "25 W"
+        },
+        {
+          "section": "Electrical",
+          "name": "Bulb included",
+          "value": "No"
+        },
+        {
+          "section": "Electrical",
+          "name": "Plug",
+          "value": "UK 3-pin"
+        },
+        {
+          "section": "General",
+          "name": "Cable length",
+          "value": "1.5 m"
+        }
+      ],
+      "brand": "YourBrand",
+      "gtin": "",
+      "mpn": "",
+      "identifier_exists": "no",
+      "condition": "new",
+      "availability": "in_stock",
+      "gender": "",
+      "age_group": "",
+      "size_system": "",
+      "size_type": "",
+      "material": "Glass/Metal",
+      "pattern": "",
+      "multipack": "",
+      "is_bundle": false,
+      "adult": false,
+      "certification": "",
+      "energy_efficiency_class": "",
+      "unit_pricing_measure": "",
+      "dimensions": {
+        "length": 25,
+        "width": 25,
+        "height": 35,
+        "unit": "cm"
+      },
+      "weight": {
+        "value": 1.6,
+        "unit": "kg"
+      },
+      "options": [],
+      "variants": [
+        {
+          "sku": "PF-LMP-001",
+          "options": {},
+          "color": "White",
+          "size": "",
+          "price": 44.99,
+          "compare_at_price": "",
+          "cost": 15.8,
+          "gtin": "",
+          "weight_grams": 1600,
+          "image": "https://example.com/images/mushroom-lamp.jpg"
+        }
+      ],
+      "images": [
+        "https://example.com/images/mushroom-lamp.jpg",
+        "https://example.com/images/mushroom-lamp-lit.jpg"
+      ],
+      "images_note": "Supplier images, for reference. Replace with own photos before publishing.",
+      "tags": [
+        "table lamps",
+        "mushroom lamp",
+        "bedside lamp"
+      ],
+      "seo_title": "Mushroom Table Lamp, Opal Glass, 35cm | YourBrand",
+      "seo_description": "Opal glass mushroom table lamp with metal base, E14 socket and UK plug. Soft ambient light for bedside or desk.",
+      "pricing": {
+        "supplier_price": 14.5,
+        "supplier_currency": "USD",
+        "shipping_cost": 4.5,
+        "landed_cost": 15.8,
+        "market_prices": [
+          {
+            "source": "Amazon UK",
+            "url": "https://example.com/amazon-uk/mushroom-lamp",
+            "price": 39.99,
+            "checked_on": "2026-12-29"
+          },
+          {
+            "source": "Google Shopping UK",
+            "url": "https://example.com/shopping/mushroom-lamp",
+            "price": 45.0,
+            "checked_on": "2026-12-29"
+          },
+          {
+            "source": "Competitor Shopify store",
+            "url": "https://example.com/store/mushroom-lamp",
+            "price": 49.0,
+            "checked_on": "2026-12-29"
+          }
+        ],
+        "market_low": 39.99,
+        "market_median": 45.0,
+        "market_high": 49.0,
+        "suggested_price": 44.99,
+        "compare_at_price": "",
+        "price_basis": "Just below the UK median of 3 retail listings checked; inside the market range."
+      },
+      "competitor_analysis": {
+        "competitors": [
+          {
+            "name": "Amazon UK unbranded listing",
+            "url": "https://example.com/amazon-uk/mushroom-lamp",
+            "price": 39.99,
+            "rating": "4.5★ (640 reviews)",
+            "positioning": "Same lamp, plain photos",
+            "weakness": "Plastic shade on cheaper versions"
+          },
+          {
+            "name": "Design-led Shopify store",
+            "url": "https://example.com/store/mushroom-lamp",
+            "price": 49.0,
+            "rating": "4.7★ (210 reviews)",
+            "positioning": "Interior-style photos, gift positioning",
+            "weakness": "Ships from abroad, 10+ days"
+          },
+          {
+            "name": "Homeware retailer",
+            "url": "https://example.com/shopping/mushroom-lamp",
+            "price": 45.0,
+            "rating": "4.4★ (95 reviews)",
+            "positioning": "Known retailer",
+            "weakness": "One colour only"
+          }
+        ],
+        "price_position": "mid-market",
+        "our_angle": "Opal glass (not plastic) with 3–6 day UK delivery from a UK warehouse.",
+        "verdict": "Validated: competitive but our delivery speed and glass shade justify the mid price."
+      },
+      "review_insights": {
+        "praise": [
+          "Warm cosy light",
+          "Looks expensive",
+          "Easy to set up"
+        ],
+        "complaints": [
+          "Plastic shade on cheap versions",
+          "Short cable",
+          "Glass arrived broken (poor packaging)"
+        ]
+      },
+      "supplier_reliability": {
+        "score": 4,
+        "notes": "UK warehouse, private-label packaging offered; ask about breakage rate"
+      },
+      "seasonality": "Evergreen; small peak Oct–Dec (gifting)",
+      "bundle_ideas": [
+        "Warm white E14 LED bulb",
+        "Pair discount for bedside set"
+      ],
+      "seo": {
+        "primary_keyword": "mushroom table lamp",
+        "secondary_keywords": [
+          "glass mushroom lamp",
+          "bedside lamp uk",
+          "opal glass table lamp"
+        ]
+      },
+      "ad_angle": "Real opal glass mushroom lamp, UK delivery in 3–6 days",
+      "price_band": "25-50",
+      "season_label": "evergreen",
+      "launch_priority": "hero",
+      "sourcing": {
+        "source": "CJdropshipping",
+        "url": "https://example.com/supplier/product/789",
+        "supplier": "Example Lighting Co",
+        "supplier_sku": "CJ789",
+        "ships_from": "GB",
+        "delivery_days_to_country": "3-6",
+        "moq": 1,
+        "private_label": "yes",
+        "alternate_suppliers": [],
+        "demand_signals": "Many UK stores selling; Meta ads running 40+ days",
+        "checked_on": "2026-12-29"
+      },
+      "scores": {
+        "demand": 4,
+        "trend": 4,
+        "margin": 4,
+        "competition": 3,
+        "wow": 4,
+        "perceived_value": 4,
+        "shipping": 3,
+        "returns_risk": 3,
+        "brandability": 4,
+        "gmc_readiness": 4,
+        "total": 37
+      },
+      "compliance": {
+        "non_branded_check": "pass",
+        "notes": "Check the supplier provides UKCA/CE documentation."
+      },
+      "gmc_audit": {
+        "status": "needs_owner_input",
+        "missing_required": [],
+        "missing_recommended": [
+          "google_product_category id (look up)"
+        ],
+        "owner_to_supply": [
+          "link (after import)",
+          "own product photos"
+        ],
+        "flags": [
+          "Lamp sold without bulb: no energy label needed for the luminaire itself; if a bulb is bundled, add certification/energy class."
+        ]
+      }
+    }
+  ]
+}
