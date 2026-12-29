@@ -1,16 +1,16 @@
 # Research depth protocol
 
-The store owner wants **accuracy over speed**. A run that takes hours and hands over 22 products the owner can trust is worth far more than a fast run full of guesses. Follow this protocol on every run.
+The store owner wants **accuracy over speed**, and the run is fully automatic: your products go straight to the next agent, which publishes them. A run that takes hours and hands over a pool of about 50 products that can be published with confidence is worth far more than a fast run full of guesses. Follow this protocol on every run.
 
 ---
 
 ## 1. Time and effort
 
-- **Take your time.** The owner's standard: for a batch of **at least 20 products, spend at least 1–2 hours of real analysis**. That is the minimum, not a target to beat: if the products need longer to verify properly, take longer. Rushing a 20-product run into a few minutes means the research wasn't done.
+- **Take your time.** The owner's standard: spend **at least 1–2 hours of real analysis for every 20 products**, so roughly 2.5–5 hours or more for a pool of about 50 products across 4 categories. That is the minimum, not a target to beat: if the products need longer to verify properly, take longer. Rushing a run into a few minutes means the research wasn't done.
 - Spread the time over the products, not over collecting links: every final product gets its own deep dive (Pass 3) and its own cross-check (Pass 4).
 - **Never thin the research to finish faster.** If you are running short of time, tool calls or context, finish fewer products properly and say so, rather than finishing all of them shallowly. Deliver what is solid; list the rest as not yet researched.
 - **Work category by category.** Fully finish one category (all its products researched, audited, priced and written into `products.json`) before you start the next. Save `products.json` after each category, so a long run never loses work.
-- **Do not stop to ask the owner** during the run. Make the reasonable choice, record it, and carry on. Anything you can't settle becomes `pending` (see `references/data-verification.md`), not a question.
+- **Do not stop to ask the owner** during the run. Make the reasonable choice, record it, and carry on. Missing data is resolved by you (see `references/data-verification.md` §3), not handed back as a question.
 
 ---
 
@@ -21,13 +21,14 @@ Do these passes in order. Each pass narrows the list and adds evidence.
 ### Pass 1 — Wide sweep (per category)
 
 - Use **at least 6 different sources** from `references/sourcing.md` per category: at least 3 demand sources (e.g. Amazon in the target country, Google Shopping in the target country, Google Trends, Meta Ad Library, TikTok, competitor Shopify stores, eBay sold) and at least 3 supply sources (e.g. AliExpress, CJdropshipping, Alibaba, Made-in-China, Zendrop, Spocket, BigBuy).
-- Collect **15–20 candidates per category** (2–3× what you need).
+- Collect **30–40 candidates per category** (2–3× what you need). The spares replace products whose data turns out incomplete.
+- Start from **Google search demand** in the target country: Google autocomplete, Google Trends, Google Shopping results and "people also search for" for the category's keywords, then Amazon bestsellers and ads. Note the keyword each candidate answers.
 - For each candidate note only: name, where you saw demand, one supply link. Don't deep-dive yet.
 
 ### Pass 2 — Quick filter
 
 - Run the non-branded filter (SKILL.md Step 4) and the red flags (`references/sourcing.md` §D).
-- Drop anything that fails. Keep 8–12 per category.
+- Drop anything that fails, and anything whose supplier page is clearly thin on data (no spec table, one blurry photo, no variant images). Keep 20–25 per category.
 
 ### Pass 3 — Deep dive (per product)
 
@@ -49,12 +50,12 @@ Write every page you used into the product's `research_log` (see §4).
 ### Pass 4 — Verify and decide
 
 - **Re-open the key pages** for the final product: the chosen supplier page and the competitor pages behind your price. Confirm price, stock and specs haven't changed and that the URLs work.
-- Look for contradictions: spec table vs photos vs title vs second supplier vs customer reviews. Where sources disagree, don't pick one silently: record both, and mark the field `pending` unless one source is clearly more reliable (e.g. the supplier's own spec sheet over a marketplace title).
-- Score the product (SKILL.md section 2). Keep the best 5–7 per category.
+- Look for contradictions: spec table vs photos vs title vs second supplier vs customer reviews. Where sources disagree, don't pick one silently: settle it by source quality (the supplier's own spec sheet over a marketplace title) or with a third source. If it can't be settled, the field stays empty, or switch to a supplier with consistent data.
+- Score the product (SKILL.md section 2), including Google search & SEO opportunity. Keep the best 10–15 per category (about 50 in total) **whose data is complete**; a candidate with gaps loses to one without.
 
 ### Pass 5 — Sceptical review (whole run)
 
-Read every final product as a sceptical store owner (playbook §15). For each one, ask: **"Which fact here would I be embarrassed by if the owner clicked the source?"** Fix it, downgrade its confidence, or mark it pending.
+Read every final product as a sceptical store owner (playbook §15). For each one, ask: **"Which fact here would I be embarrassed by if the owner clicked the source?"** Fix it, find better evidence, empty the field, or replace the product.
 
 ---
 
@@ -65,16 +66,17 @@ Before a product goes into the final list, you should be able to answer each of 
 1. Who buys it in the target country, how many, and is that growing?
 2. Who sells it there now, at what price, and what do their customers complain about?
 3. Which supplier can deliver it, at what landed cost, in how many days, and how reliable are they?
-4. Which GMC fields are filled with evidence, and which are pending?
+4. Are all GMC-required fields, variant options and variant images filled with evidence? Which optional fields were left empty, and why?
+6. Which Google searches will bring shoppers to it, and can the store compete for them?
 5. Why would a shopper choose this store, and does the margin survive that price?
 
-If an answer is missing, the product either gets more research or is marked `pending` on that point.
+If an answer is missing, the product gets more research or is replaced by a better candidate.
 
 ---
 
 ## 4. Research log
 
-Every product carries a `research_log`: a short list of the pages you actually opened for it, so the owner can see the depth and re-check anything.
+Every product carries a `research_log`: a short list of the pages you actually opened for it, so anyone can see the depth and re-check anything.
 
 ```json
 "research_log": [
@@ -92,5 +94,6 @@ Every product carries a `research_log`: a short list of the pages you actually o
 ## 5. What "done" looks like
 
 - Every product has passed all five passes.
-- Every filled value has a source and a confidence level; everything else is `pending` with a reason.
+- Every filled value has a source and a confidence level; every empty optional field is in `omitted_fields` with a reason; every product is publish-ready.
+- The pool has about 50 of the best products the niche can offer (10–15 per category), not padding, each with its GMC risk level and rank so the next agent can pick the 20–25 lowest-risk ones.
 - The research report says how long the run took (roughly), how many candidates were looked at, and how many were dropped at each pass.

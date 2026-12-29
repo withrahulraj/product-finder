@@ -1,3 +1,0 @@
-SKU,Title,Category,Data status,Supply status,Pricing status,Field,Reason,What is needed,Unverified lead (not used),Lead source
-PF-LMP-001,YourBrand Mushroom Table Lamp Opal Glass Shade E14 35cm White,Table Lamps,pending,confirmed,verified,certification (UKCA/CE),Supplier page mentions 'CE' in a photo only; no UKCA or CE document shown,Declaration of conformity from the supplier,CE,https://example.com/supplier/product/789
-PF-LMP-001,YourBrand Mushroom Table Lamp Opal Glass Shade E14 35cm White,Table Lamps,pending,confirmed,verified,google_product_category id,Taxonomy ID not looked up in this example,Look up ID in Google's taxonomy file,,

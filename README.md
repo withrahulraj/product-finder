@@ -2,9 +2,9 @@
 
 An agent skill that turns any AI agent into a **master e-commerce product researcher**.
 
-Give it a **niche** and a **target country**. It takes its time (at least 1–2 hours of real analysis for 20+ products) and finds **20–25 strictly non-branded, rebrandable products across 4 categories**, cross-checks each one against competitors in that country, audits every product against **Google Merchant Center** requirements for its category, prices it from the real market, and hands back **ready-to-import Shopify and WooCommerce CSVs** plus a separate **profit-margin sheet**.
+Give it a **niche** and a **target country**. It takes its time (at least 1–2 hours of real analysis per 20 products) and builds a **candidate pool of about 50 strictly non-branded, rebrandable products across 4 categories**, keeping only the best: strongest Google search demand and SEO potential, complete verifiable data. It cross-checks each one against competitors in that country, audits every product against **Google Merchant Center** requirements for its category, prices it from the real market, and hands back **publish-ready Shopify and WooCommerce CSVs** plus a separate **profit-margin sheet**. The next agent in the pipeline ([Product-seo-optimise-](https://github.com/withrahulraj/Product-seo-optimise-)) picks the 20–25 lowest-risk products for Google Merchant Center, optimises them and publishes them.
 
-It never guesses: every value it fills has a source and a confidence level, and anything it can't find or confirm (a spec, supplier stock or shipping, competitor prices) is left empty and marked **`pending`**, so you can filter those products and finish them later.
+It runs on its own and never guesses: every value it fills has a source and a confidence level. Missing data it resolves itself (more suppliers, factory listings, spec images, reviews). An optional field it still can't verify is left empty without blocking the product; a product missing required data, supply or pricing is replaced by a better candidate. Every product gets a GMC risk level and a rank.
 
 ---
 
@@ -25,10 +25,10 @@ Every run starts fresh: the agent ignores earlier runs and applies the rules aga
 | File | What it is |
 |---|---|
 | `products.json` | Full research record for every product (source of truth) |
-| `shopify-products.csv` | Ready to import in Shopify → Products → Import (imports as drafts) |
-| `woocommerce-products.csv` | Ready to import in WooCommerce → Products → Import (imports as drafts) |
+| `shopify-products.csv` | Shopify import file; publish-ready products import as active |
+| `woocommerce-products.csv` | WooCommerce import file; publish-ready products import as published |
 | `profit-margin.csv` | One row per product: landed cost, competitor prices, retail price, profit per sale, margin %, markup |
-| `pending-review.csv` | One row per unverified item: product, field, why it's pending, what's needed to confirm it |
+| `omitted-fields.csv` | One row per optional field left empty because it couldn't be verified (a record, not a to-do list) |
 | `research-report.md` | The 4 categories, product table, competitor notes, launch plan, and what to fix before publishing |
 
 ## What the agent does
@@ -39,7 +39,7 @@ Every run starts fresh: the agent ignores earlier runs and applies the rules aga
 4. Sources candidates from 30+ demand and supply sites — Amazon, Google Shopping, Google Trends, Meta Ad Library, TikTok, competitor Shopify stores, AliExpress, CJdropshipping, Zendrop, Spocket, Alibaba, 1688, Made-in-China, DHgate, Global Sources, IndiaMART, BigBuy, Faire, Ankorstore and more.
 5. Rejects anything branded, licensed, copied, prohibited or restricted (checked twice, no exceptions).
 6. Deep-analyses each product, one at a time, in five research passes (wide sweep, filter, deep dive, verify, sceptical review), logging every page it opened: demand signals, saturation, review mining, supplier reliability, shipping, seasonality, and a 10-point winning-product score.
-7. Audits every product field-by-field against Merchant Center, recording a source and confidence for each value and marking anything unverified as `pending` (never inventing data or GTINs).
+7. Audits every product field-by-field against Merchant Center, recording a source and confidence for each value, resolving gaps itself, and setting a GMC risk level (never inventing data or GTINs).
 8. Cross-checks every product against at least 3 competitors (5+ for hero products) in the target country and prices from the market, not from the supplier.
 9. Calculates profit per sale and margin after VAT and payment fees.
 10. Writes SEO-ready titles and descriptions, bundle ideas, ad angles and launch priority.
@@ -52,18 +52,18 @@ product-finder/
 ├── SKILL.md                       # The instructions the agent follows (start here)
 ├── references/
 │   ├── research-depth.md          # How long to spend and the five research passes
-│   ├── data-verification.md       # Evidence, confidence levels and pending rules
+│   ├── data-verification.md       # Evidence, confidence, resolving gaps, publish-ready rules
 │   ├── expert-playbook.md         # How an expert judges products
 │   ├── gmc-attributes.md          # Google Merchant Center spec, category matrix, country table
 │   ├── sourcing.md                # 30+ sources and what to record from each
-│   └── export-formats.md          # Shopify, WooCommerce, margin and pending sheet columns
+│   └── export-formats.md          # Shopify, WooCommerce, margin and omitted-fields columns
 ├── examples/
 │   └── products.example.json      # Record format (example data)
 ├── templates/
 │   ├── shopify-products.csv       # Example Shopify import file
 │   ├── woocommerce-products.csv   # Example WooCommerce import file
 │   ├── profit-margin.csv          # Example margin sheet
-│   └── pending-review.csv         # Example pending to-do list
+│   └── omitted-fields.csv         # Example omitted-fields record
 └── scripts/
     └── export.py                  # products.json → all four CSVs (Python 3, no dependencies)
 ```
@@ -76,12 +76,12 @@ python3 scripts/export.py products.json --out ./output --format both
 
 Options: `--format shopify|woocommerce|both`, `--display-weight-unit kg` (Shopify), `--weight-unit kg|g|lbs|oz` and `--dim-unit cm|mm|m|in|yd` (must match your WooCommerce settings). VAT and payment-fee rates for the margin sheet come from `run.vat_rate_pct` and `run.payment_fee_pct` in `products.json`.
 
-## Before you publish
+## One-time store setup (not per run)
 
-- Finish the items in `pending-review.csv` (filter `data-pending` in your store). Only publish products whose data status is `verified`.
-- Fill in your brand and any GS1 barcodes you own.
-- Replace supplier photos with your own (Merchant Center rejects watermarked or promotional images).
-- Order samples of your hero products.
+The pipeline publishes on its own, so these are store settings to get right once:
+
+- Give the agent your store brand (`store brand: YourBrand`) so `brand` is filled; add any GS1 barcodes you own.
+- Images: the next agent (Product-seo-optimise-) cleans, converts and renames supplier images before publishing.
 - If you use a WooCommerce Google feed plugin other than *Google for WooCommerce*, rename the `meta:_wc_gla_*` columns to that plugin's fields (see `references/export-formats.md`).
 - Make sure your store meets Merchant Center's store-level rules (contact info, returns, shipping policy, price match) — see `references/gmc-attributes.md` §10.
 
@@ -94,4 +94,4 @@ Options: `--format shopify|woocommerce|both`, `--display-weight-unit kg` (Shopif
 
 ### বাংলায় সংক্ষেপে
 
-এজেন্টকে বলুন: "এই রিপোর `SKILL.md` পড়ো। আমার নিশ: ___, টার্গেট কান্ট্রি: ___"। এজেন্ট ৪টা ক্যাটাগরিতে ২০–২৫টা নন-ব্র্যান্ডেড প্রোডাক্ট খুঁজবে, প্রতিটা প্রোডাক্ট কম্পিটিটরদের সাথে মিলিয়ে দেখবে, Google Merchant Center-এর দরকারি সব ফিল্ড চেক করবে, বাজার দেখে রিটেল প্রাইস ঠিক করবে, আর Shopify ও WooCommerce-এ সরাসরি ইমপোর্ট করার মতো CSV ফাইল আর আলাদা প্রফিট মার্জিন শিট দেবে। ২০টা বা বেশি প্রোডাক্টের জন্য অন্তত ১–২ ঘণ্টা সময় নিয়ে প্রতিটা প্রোডাক্ট আলাদা করে ডিপ অ্যানালাইসিস আর ক্রস-চেক করবে। সব প্রোডাক্ট অবশ্যই নন-ব্র্যান্ডেড হবে। কোনো তথ্য (স্পেক, সাপ্লায়ার স্টক/শিপিং, দাম) খুঁজে না পেলে বা নিশ্চিত না হলে বানিয়ে বসাবে না: ঘরটা খালি রেখে `pending` মার্ক করবে, আর `pending-review.csv`-তে কী বাকি আছে তার তালিকা দেবে। প্রতিবার নতুন করে কাজ শুরু করবে, আগের রানের কিছু মনে রাখবে না।
+এজেন্টকে বলুন: "এই রিপোর `SKILL.md` পড়ো। আমার নিশ: ___, টার্গেট কান্ট্রি: ___"। এজেন্ট নিজে নিজে পুরো কাজ করবে, মাঝে কিছু জিজ্ঞেস করবে না। ৪টা ক্যাটাগরিতে প্রায় ৫০টা নন-ব্র্যান্ডেড প্রোডাক্টের একটা পুল বানাবে, শুধু সেরাগুলো নিয়ে: গুগলে সার্চ ডিমান্ড আর SEO সম্ভাবনা সবচেয়ে ভালো, আর সব তথ্য যাচাই করে পাওয়া যায় এমন প্রোডাক্ট। প্রতি ২০টা প্রোডাক্টের জন্য অন্তত ১–২ ঘণ্টা সময় নিয়ে প্রতিটা আলাদা করে ডিপ অ্যানালাইসিস আর কম্পিটিটরের দামের সাথে ক্রস-চেক করবে। সব প্রোডাক্ট অবশ্যই নন-ব্র্যান্ডেড হবে। কোনো তথ্য বানিয়ে বসাবে না: মিসিং তথ্য নিজে খুঁজে বের করবে, তারপরও কোনো অপশনাল ঘর নিশ্চিত না হলে শুধু সেই ঘরটা খালি রাখবে, প্রোডাক্ট আটকাবে না। দরকারি তথ্য, সাপ্লাই বা দাম নিশ্চিত না হলে প্রোডাক্টটা বাদ দিয়ে ভালো আরেকটা নেবে। প্রতিটা প্রোডাক্টে GMC ঝুঁকি (low/medium/high) আর র‍্যাঙ্ক থাকবে, যাতে পরের এজেন্ট (Product-seo-optimise-) সবচেয়ে কম ঝুঁকির ২০–২৫টা বেছে পাবলিশ করতে পারে। প্রতিবার নতুন করে কাজ শুরু করবে, আগের রানের কিছু মনে রাখবে না।

@@ -1,5 +1,5 @@
 {
-  "_comment": "Example only. All products, suppliers, URLs and prices below are made up to show the format. Fill one record per product. Every filled value needs an evidence entry; leave unknown or unconfirmed values empty and list them in data_status.pending_fields (see references/data-verification.md).",
+  "_comment": "Example only. All products, suppliers, URLs and prices below are made up to show the format. A real run has about 50 products across 4 categories. Every filled value needs an evidence entry; resolve missing data yourself, leave unverifiable optional fields empty and list them in omitted_fields (see references/data-verification.md).",
   "run": {
     "niche": "minimalist women's loungewear and home lighting (example)",
     "target_country": "GB",
@@ -182,7 +182,7 @@
         "https://example.com/images/linen-shirt-sage.jpg",
         "https://example.com/images/linen-shirt-detail.jpg"
       ],
-      "images_note": "Supplier images, for reference. Replace with own photos before publishing.",
+      "images_note": "Supplier images, one per variant. The next agent cleans, converts and renames them before publishing.",
       "tags": [
         "loungewear",
         "linen",
@@ -312,21 +312,21 @@
         "returns_risk": 3,
         "brandability": 4,
         "gmc_readiness": 4,
-        "total": 38
+        "total": 42,
+        "search_seo": 4
       },
       "compliance": {
         "non_branded_check": "pass",
         "notes": ""
       },
       "gmc_audit": {
-        "status": "needs_owner_input",
+        "status": "ready_after_upload",
         "missing_required": [],
         "missing_recommended": [],
-        "owner_to_supply": [
-          "link (after import)",
-          "own product photos"
-        ],
-        "flags": []
+        "flags": [],
+        "handled_downstream": [
+          "link (product URL after upload)"
+        ]
       },
       "evidence": {
         "material": {
@@ -374,22 +374,19 @@
           "checked_on": "2026-12-29"
         }
       },
-      "data_status": {
-        "status": "verified",
-        "supply_status": "confirmed",
-        "pricing_status": "verified",
-        "pending_fields": [],
-        "single_source_fields": [
-          "product_weight"
-        ],
-        "notes": ""
-      },
       "research_log": [
         {
           "step": "demand",
           "source": "Amazon UK",
           "url": "https://example.com/amazon-uk/linen-shirt",
           "found": "Similar unbranded shirts in top 100 Women's Shirts, 1,200 reviews, 4.3★",
+          "checked_on": "2026-12-29"
+        },
+        {
+          "step": "search",
+          "source": "Google autocomplete + Shopping (GB)",
+          "url": "https://example.com/search/linen-shirt",
+          "found": "'womens linen shirt', 'oversized linen shirt' autocomplete; 40+ Shopping sellers",
           "checked_on": "2026-12-29"
         },
         {
@@ -448,7 +445,20 @@
           "found": "Price and stock unchanged at final check",
           "checked_on": "2026-12-29"
         }
-      ]
+      ],
+      "publish_ready": true,
+      "pricing_confidence": "high",
+      "single_source_fields": [
+        "product_weight"
+      ],
+      "omitted_fields": [],
+      "gmc_risk": "low",
+      "gmc_risk_reasons": [
+        "All apparel attributes filled at high confidence",
+        "Plain non-regulated category",
+        "Clean supplier images per colour"
+      ],
+      "rank_in_category": 1
     },
     {
       "sku": "PF-LMP-001",
@@ -543,7 +553,7 @@
         "https://example.com/images/mushroom-lamp.jpg",
         "https://example.com/images/mushroom-lamp-lit.jpg"
       ],
-      "images_note": "Supplier images, for reference. Replace with own photos before publishing.",
+      "images_note": "Supplier images, one per variant. The next agent cleans, converts and renames them before publishing.",
       "tags": [
         "table lamps",
         "mushroom lamp",
@@ -671,24 +681,22 @@
         "returns_risk": 3,
         "brandability": 4,
         "gmc_readiness": 4,
-        "total": 37
+        "total": 41,
+        "search_seo": 4
       },
       "compliance": {
         "non_branded_check": "pass",
-        "notes": "Check the supplier provides UKCA/CE documentation."
+        "notes": "Supplier shows CE and UKCA declarations; keep copies on file."
       },
       "gmc_audit": {
-        "status": "needs_owner_input",
+        "status": "ready_after_upload",
         "missing_required": [],
-        "missing_recommended": [
-          "google_product_category id (look up)"
-        ],
-        "owner_to_supply": [
-          "link (after import)",
-          "own product photos"
-        ],
+        "missing_recommended": [],
         "flags": [
           "Lamp sold without bulb: no energy label needed for the luminaire itself; if a bulb is bundled, add certification/energy class."
+        ],
+        "handled_downstream": [
+          "link (product URL after upload)"
         ]
       },
       "evidence": {
@@ -735,32 +743,14 @@
           "source_type": "supplier_page",
           "confidence": "high",
           "checked_on": "2026-12-29"
+        },
+        "compliance_docs": {
+          "value": "CE and UKCA declarations of conformity",
+          "source": "https://example.com/supplier/product/789/certificates",
+          "source_type": "official_doc",
+          "confidence": "high",
+          "checked_on": "2026-12-29"
         }
-      },
-      "data_status": {
-        "status": "pending",
-        "supply_status": "confirmed",
-        "pricing_status": "verified",
-        "pending_fields": [
-          {
-            "field": "certification (UKCA/CE)",
-            "reason": "Supplier page mentions 'CE' in a photo only; no UKCA or CE document shown",
-            "needed": "Declaration of conformity from the supplier",
-            "unverified_lead": "CE",
-            "lead_source": "https://example.com/supplier/product/789"
-          },
-          {
-            "field": "google_product_category id",
-            "reason": "Taxonomy ID not looked up in this example",
-            "needed": "Look up ID in Google's taxonomy file",
-            "unverified_lead": "",
-            "lead_source": ""
-          }
-        ],
-        "single_source_fields": [
-          "plug"
-        ],
-        "notes": "Everything else verified; safe to import as a draft, not to publish until the certificate is confirmed."
       },
       "research_log": [
         {
@@ -768,6 +758,13 @@
           "source": "Amazon UK",
           "url": "https://example.com/amazon-uk/mushroom-lamp",
           "found": "640 reviews, 4.5★, recent reviews this month",
+          "checked_on": "2026-12-29"
+        },
+        {
+          "step": "search",
+          "source": "Google autocomplete + Trends (GB)",
+          "url": "https://example.com/trends/mushroom-lamp",
+          "found": "'mushroom lamp', 'mushroom table lamp', 'glass mushroom lamp' autocomplete; stable 12-month interest",
           "checked_on": "2026-12-29"
         },
         {
@@ -789,6 +786,13 @@
           "source": "AliExpress",
           "url": "https://example.com/supplier/item/790",
           "found": "$12.90, ships from CN 10-15 days, plastic shade on cheaper option",
+          "checked_on": "2026-12-29"
+        },
+        {
+          "step": "compliance",
+          "source": "CJdropshipping",
+          "url": "https://example.com/supplier/product/789/certificates",
+          "found": "CE and UKCA declarations of conformity for this model",
           "checked_on": "2026-12-29"
         },
         {
@@ -816,10 +820,30 @@
           "step": "re-check",
           "source": "CJdropshipping",
           "url": "https://example.com/supplier/product/789",
-          "found": "Price and UK stock unchanged; certificate still not shown",
+          "found": "Price, UK stock and certificate page unchanged at final check",
           "checked_on": "2026-12-29"
         }
-      ]
+      ],
+      "publish_ready": true,
+      "pricing_confidence": "high",
+      "single_source_fields": [
+        "plug"
+      ],
+      "omitted_fields": [
+        {
+          "field": "product_detail: base metal type",
+          "reason": "All 3 suppliers and the factory listing say only 'metal'; photos don't show whether iron or aluminium",
+          "unverified_lead": "Iron",
+          "lead_source": "https://example.com/supplier/item/790"
+        }
+      ],
+      "gmc_risk": "medium",
+      "gmc_risk_reasons": [
+        "Mains electrical item: UKCA/CE documents shown but worth keeping on file",
+        "Plug type from one source only",
+        "One optional detail omitted"
+      ],
+      "rank_in_category": 1
     }
   ]
 }

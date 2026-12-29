@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
 """Export product-finder records (products.json) to Shopify and WooCommerce product CSVs,
-plus a separate profit-margin.csv (one row per product) and pending-review.csv
-(one row per pending field, so unverified data is easy to find and finish).
+plus a separate profit-margin.csv (one row per product) and omitted-fields.csv
+(one row per optional field left empty because it could not be verified).
+
+Publish-ready products are exported as active/published, so the pipeline can publish
+without a manual review step. A product with publish_ready false is exported as a
+draft and reported as a warning; a finished run should have none.
 
 Usage:
     python3 scripts/export.py products.json --out ./output --format both
@@ -46,10 +50,8 @@ GLA_META = [
     ("meta:_wc_gla_isBundle", "is_bundle"),
 ]
 
-PF_META = ["meta:pf_data_status", "meta:pf_supply_status", "meta:pf_pricing_status", "meta:pf_pending_fields"]
-
-PENDING_COLUMNS = ["SKU", "Title", "Category", "Data status", "Supply status", "Pricing status",
-                   "Field", "Reason", "What is needed", "Unverified lead (not used)", "Lead source"]
+OMITTED_COLUMNS = ["SKU", "Title", "Category", "GMC risk", "Field", "Reason",
+                   "Unverified lead (note only, not used)", "Lead source"]
 
 WEIGHT_FROM_G = {"kg": 0.001, "g": 1.0, "lbs": 0.00220462, "oz": 0.035274}
 LEN_TO_CM = {"cm": 1.0, "mm": 0.1, "m": 100.0, "in": 2.54, "yd": 91.44}
@@ -105,50 +107,22 @@ def html_description(p):
     return out
 
 
-def data_status(p):
-    """Product-level verification status. Missing data_status, or any pending field, means pending."""
-    ds = p.get("data_status") or {}
-    fields = ds.get("pending_fields") or []
-    supply = ds.get("supply_status") or ("pending" if not ds else "confirmed")
-    pricing = ds.get("pricing_status") or ("pending" if not ds else "verified")
-    status = ds.get("status") or "pending"
-    if fields or supply == "pending" or pricing == "pending":
-        status = "pending"
-    return {"status": status, "supply": supply, "pricing": pricing, "fields": fields}
+def is_ready(p):
+    return p.get("publish_ready") is True
 
 
-def pending_field_names(p):
-    return [str(f.get("field", "")) if isinstance(f, dict) else str(f) for f in data_status(p)["fields"]]
+def omitted_names(p):
+    return [str(f.get("field", "")) if isinstance(f, dict) else str(f) for f in (p.get("omitted_fields") or [])]
 
 
-def tags_with_status(p):
-    tags = list(p.get("tags") or [])
-    d = data_status(p)
-    if d["status"] == "pending":
-        tags.append("data-pending")
-    if d["supply"] == "pending":
-        tags.append("supply-pending")
-    if d["pricing"] == "pending":
-        tags.append("price-pending")
-    return ", ".join(tags)
-
-
-def pending_rows(p):
-    d = data_status(p)
-    base = {"SKU": p.get("sku", ""), "Title": p.get("title", ""), "Category": p.get("category", ""),
-            "Data status": d["status"], "Supply status": d["supply"], "Pricing status": d["pricing"]}
+def omitted_rows(p):
     rows = []
-    for f in d["fields"]:
+    for f in p.get("omitted_fields") or []:
         f = f if isinstance(f, dict) else {"field": f}
-        r = dict(base)
-        r.update({"Field": f.get("field", ""), "Reason": f.get("reason", ""), "What is needed": f.get("needed", ""),
-                  "Unverified lead (not used)": f.get("unverified_lead", ""), "Lead source": f.get("lead_source", "")})
-        rows.append(r)
-    if d["status"] == "pending" and not rows:
-        r = dict(base)
-        r.update({"Field": "(not specified)", "Reason": "Product marked pending without pending_fields",
-                  "What is needed": "Check data_status in products.json"})
-        rows.append(r)
+        rows.append({"SKU": p.get("sku", ""), "Title": p.get("title", ""), "Category": p.get("category", ""),
+                     "GMC risk": p.get("gmc_risk", ""), "Field": f.get("field", ""), "Reason": f.get("reason", ""),
+                     "Unverified lead (note only, not used)": f.get("unverified_lead", ""),
+                     "Lead source": f.get("lead_source", "")})
     return rows
 
 
@@ -166,7 +140,7 @@ MARGIN_COLUMNS = [
     "Landed cost", "Market low", "Market median", "Market high", "Competitors checked",
     "Retail price", "Price position", "VAT rate %", "Net price (ex VAT)", "Payment fee",
     "Profit per sale", "Profit margin %", "Markup (x)", "Delivery days", "GMC status", "Score",
-    "Launch priority", "Data status", "Supply status", "Pricing status", "Pending fields",
+    "Launch priority", "Rank in category", "GMC risk", "Publish ready", "Pricing confidence", "Omitted fields",
 ]
 
 RUN = {}
@@ -175,10 +149,6 @@ RUN = {}
 def margin_data(p):
     """Profit per sale and margin, after VAT (where prices include it) and an estimated payment fee."""
     pr = p.get("pricing") or {}
-    d = data_status(p)
-    pend = set(pending_field_names(p))
-    if d["supply"] == "pending" or pend & {"landed_cost", "supplier_price", "shipping_cost", "suggested_price"}:
-        return None
     try:
         price = float(pr.get("suggested_price") or variants_of(p)[0].get("price"))
         landed = float(pr.get("landed_cost"))
@@ -222,8 +192,9 @@ def margin_row(p):
         "GMC status": (p.get("gmc_audit") or {}).get("status", ""),
         "Score": str((p.get("scores") or {}).get("total", "")),
         "Launch priority": p.get("launch_priority", ""),
-        "Data status": data_status(p)["status"], "Supply status": data_status(p)["supply"],
-        "Pricing status": data_status(p)["pricing"], "Pending fields": "; ".join(pending_field_names(p)),
+        "Rank in category": str(p.get("rank_in_category", "")), "GMC risk": p.get("gmc_risk", ""),
+        "Publish ready": "yes" if is_ready(p) else "no", "Pricing confidence": p.get("pricing_confidence", ""),
+        "Omitted fields": "; ".join(omitted_names(p)),
     }
 
 
@@ -260,8 +231,9 @@ def shopify_rows(p, display_unit):
                 "Title": p.get("title", ""), "Description": html_description(p), "Vendor": p.get("brand", ""),
                 "Product category": p.get("shopify_category", ""),
                 "Type": (p.get("product_type", "").split(">")[-1]).strip(),
-                "Tags": tags_with_status(p),
-                "Published on online store": "false", "Status": "draft", "Gift card": "false",
+                "Tags": ", ".join(p.get("tags") or []),
+                "Published on online store": "true" if is_ready(p) else "false",
+                "Status": "active" if is_ready(p) else "draft", "Gift card": "false",
                 "SEO title": p.get("seo_title", ""), "SEO description": p.get("seo_description", ""),
                 "Google Shopping / Google Product Category": gpc_value,
                 "Google Shopping / Gender": p.get("gender", ""),
@@ -298,7 +270,6 @@ def woo_columns(weight_unit, dim_unit, n_attrs):
         cols += ["Attribute %d name" % n, "Attribute %d value(s)" % n, "Attribute %d visible" % n,
                  "Attribute %d global" % n, "Attribute %d default" % n]
     cols += [c for c, _ in GLA_META]
-    cols += PF_META
     return cols
 
 
@@ -310,18 +281,15 @@ def woo_rows(p, cols, weight_unit, dim_unit):
     cat = p.get("product_type", "").replace(" > ", " > ")
     base = {c: "" for c in cols}
     base.update({
-        "Published": "-1", "Is featured?": "0", "Visibility in catalog": "visible",
+        "Published": "1" if is_ready(p) else "-1", "Is featured?": "0", "Visibility in catalog": "visible",
         "Short description": "\n".join("- %s" % h for h in (p.get("product_highlights") or [])),
         "Description": p.get("description", ""), "Tax status": "taxable", "In stock?": "1",
         "Backorders allowed?": "0",
         "Length (%s)" % dim_unit: convert_len(dims.get("length"), du, dim_unit),
         "Width (%s)" % dim_unit: convert_len(dims.get("width"), du, dim_unit),
         "Height (%s)" % dim_unit: convert_len(dims.get("height"), du, dim_unit),
-        "Categories": cat, "Tags": tags_with_status(p),
+        "Categories": cat, "Tags": ", ".join(p.get("tags") or []),
     })
-    d = data_status(p)
-    base.update({"meta:pf_data_status": d["status"], "meta:pf_supply_status": d["supply"],
-                 "meta:pf_pricing_status": d["pricing"], "meta:pf_pending_fields": "; ".join(pending_field_names(p))})
     meta_src = dict(p)
     meta_src["is_bundle"] = "yes" if p.get("is_bundle") is True else ""
     for col, key in GLA_META:
@@ -421,13 +389,18 @@ def main():
     write_csv(path, MARGIN_COLUMNS, [margin_row(p) for p in products])
     print("Wrote %s" % path)
 
-    prows = [r for p in products for r in pending_rows(p)]
-    path = os.path.join(args.out, "pending-review.csv")
-    write_csv(path, PENDING_COLUMNS, prows)
-    pending = [p.get("sku", "?") for p in products if data_status(p)["status"] == "pending"]
-    print("Wrote %s (%d pending items)" % (path, len(prows)))
-    print("Data status: %d verified, %d pending%s" % (len(products) - len(pending), len(pending),
-          (" (" + ", ".join(pending) + ")") if pending else ""))
+    orows = [r for p in products for r in omitted_rows(p)]
+    path = os.path.join(args.out, "omitted-fields.csv")
+    write_csv(path, OMITTED_COLUMNS, orows)
+    print("Wrote %s (%d omitted optional fields)" % (path, len(orows)))
+    risk = {}
+    for p in products:
+        risk[p.get("gmc_risk") or "unset"] = risk.get(p.get("gmc_risk") or "unset", 0) + 1
+    print("GMC risk: " + ", ".join("%s %d" % kv for kv in sorted(risk.items())))
+    not_ready = [p.get("sku", "?") for p in products if not is_ready(p)]
+    if not_ready:
+        print("WARNING: not publish-ready, exported as draft (replace these before handing over): %s"
+              % ", ".join(not_ready))
 
     missing = [p.get("sku", "?") for p in products
                if (p.get("gmc_audit") or {}).get("missing_required")]

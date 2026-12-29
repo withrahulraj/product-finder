@@ -14,7 +14,7 @@ Spend your effort on the shortlist, not on collecting hundreds of links. For eac
 4. Can a supplier deliver it reliably, at a cost that leaves ≥50% margin?
 5. Will Google Merchant Center approve it, with every required field filled honestly?
 
-If any answer is "not sure", dig further. If it is still not sure after real effort, mark that point `pending` (`references/data-verification.md`) when it is missing data, or drop the product when it is a real weakness (no demand, no margin, defects, a brand). Never paper over it with a guess.
+If any answer is "not sure", dig further. If it is still not sure after real effort, resolve it as `references/data-verification.md` §3–4 says when it is missing data, or drop the product when it is a real weakness (no demand, no margin, defects, a brand). Never paper over it with a guess.
 
 ---
 
@@ -116,7 +116,7 @@ Always list at least one `alternate_suppliers` link so the store isn't stuck if 
 - Extra images: lifestyle shot, scale/in-use, detail/close-up, dimensions diagram, packaging.
 - Every colour variant needs its own photo.
 - Keep variant options clean: `Color` and `Size` named exactly so; consistent value names; no more than ~20 variants per product.
-- Supplier images are for reference only. Recommend sample orders and own photography for the top picks.
+- Record every usable supplier image, with a separate image for each variant; drop a variant that has no image anywhere. The next agent cleans, converts and renames images before publishing. Sample orders and own photography for hero products are a later upgrade, not a step before publishing.
 
 ---
 
@@ -163,11 +163,11 @@ Write one `ad_angle` per product: the single benefit a shopper sees in the ad (e
 
 Set `launch_priority` for every product:
 
-- `hero` — top score, best margin, strongest angle: launch first, order samples.
+- `hero` — top score, best margin, strongest angle: launch first.
 - `test` — good score, some uncertainty: launch with a small ad budget.
 - `filler` — completes the range or category: list, don't advertise heavily yet.
 
-Pick 3–5 heroes across the 4 categories.
+Pick 2–4 heroes per category.
 
 ---
 

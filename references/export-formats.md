@@ -19,8 +19,8 @@ Column names follow Shopify's current product CSV (Shopify Help Center → "Usin
 | `Product category` | Shopify Standard Product Taxonomy breadcrumb or ID (e.g. `Home & Garden > Lighting > Lamps`). Leave blank if unsure. |
 | `Type` | `product_type` last level (e.g. `Pendant Lights`). |
 | `Tags` | Comma-separated: niche, category, key attributes. |
-| `Published on online store` | `false` (owner reviews before publishing). |
-| `Status` | `draft`. |
+| `Published on online store` | `true` for publish-ready products (the pipeline publishes without a manual review). `false` only for a product that isn't publish-ready, which a finished run shouldn't contain. |
+| `Status` | `active` for publish-ready products; `draft` otherwise. |
 | `SKU` | Variant SKU (your own, e.g. `PF-LGT-001-BLK`). |
 | `Barcodes` | GTIN if any, else blank. |
 | `Option1 name` / `Option1 value` | First option (e.g. `Color` / `Black`). For a product with no options: `Title` / `Default Title`. |
@@ -80,7 +80,7 @@ Column names follow WooCommerce's built-in Product CSV Importer (WooCommerce doc
 | `SKU` | Unique per product and per variation. |
 | `GTIN, UPC, EAN, or ISBN` | GTIN if any, else blank. |
 | `Name` | Title. For variations: title + option (e.g. `… - Black`). |
-| `Published` | `-1` (draft) so the owner reviews first. Use `1` to publish. |
+| `Published` | `1` (published) for publish-ready products; `-1` (draft) only for a product that isn't publish-ready. |
 | `Is featured?` | `0`. |
 | `Visibility in catalog` | `visible`. |
 | `Short description` | Product highlights as a short list. |
@@ -153,29 +153,27 @@ One row per product, so the owner sees every product's numbers at a glance. Amou
 | `Profit margin %` | Profit per sale ÷ net price × 100 |
 | `Markup (x)` | Retail price ÷ landed cost |
 | `Delivery days`, `GMC status`, `Score`, `Launch priority` | From the record |
-| `Data status` | `verified` or `pending` (from `data_status.status`) |
-| `Supply status`, `Pricing status` | `confirmed`/`pending` and `verified`/`pending` |
-| `Pending fields` | The fields still to confirm, separated by `; ` |
+| `Rank in category` | The product's rank within its category in the candidate pool |
+| `GMC risk` | `low`, `medium` or `high`; the next agent picks the 20–25 lowest-risk products |
+| `Publish ready` | `yes` for every delivered product |
+| `Pricing confidence` | `high` (3+ competitor prices) or `medium` (2) |
+| `Omitted fields` | Optional fields left empty because they couldn't be verified, separated by `; ` |
 
-Ad spend, returns and platform subscription fees are **not** included; say so in the report. If the supply or the cost is pending, the profit cells stay empty: the margin is never estimated.
+Ad spend, returns and platform subscription fees are **not** included; say so in the report. The margin is never estimated: every delivered product has a confirmed landed cost and market price.
 
 ---
 
-## 4. Pending review sheet (`pending-review.csv`)
+## 4. Omitted fields sheet (`omitted-fields.csv`)
 
-One row per pending item, so the owner has a single to-do list of everything that couldn't be verified. Rules for what counts as pending are in `references/data-verification.md`.
+One row per optional field that was left empty because it couldn't be verified after the agent tried to resolve it (rules in `references/data-verification.md`). It is a record for transparency, not a to-do list: the products are publish-ready without these fields.
 
 | Column | Meaning |
 |---|---|
 | `SKU`, `Title`, `Category` | Product |
-| `Data status`, `Supply status`, `Pricing status` | Product-level status |
-| `Field` | The field that is pending (e.g. `material`, `supplier_shipping_to_country`) |
-| `Reason` | Why it's pending (not found, low confidence, sources disagree) |
-| `What is needed` | What would settle it (supplier confirmation, sample, document, another source) |
-| `Unverified lead (not used)` | A possible value seen on a page, shown as a hint only. It is never put in the product CSVs. |
-| `Lead source` | Where that hint was seen |
+| `GMC risk` | The product's risk level |
+| `Field` | The field left empty (e.g. `product_weight`, `pattern`) |
+| `Reason` | Why it couldn't be verified, and what was checked |
+| `Unverified lead (note only, not used)` | A possible value seen on a page. It is never put into the product CSVs. |
+| `Lead source` | Where that note was seen |
 
-### Pending in the product CSVs
-
-- **Shopify:** pending products get the tags `data-pending` (and `supply-pending` / `price-pending` where they apply), so the owner can filter them in Products. They import as drafts like every product. Pending fields are left empty.
-- **WooCommerce:** the same tags, plus the columns `meta:pf_data_status`, `meta:pf_supply_status`, `meta:pf_pricing_status` and `meta:pf_pending_fields`, which the WooCommerce importer stores as custom fields on the product.
+Omitted fields are simply empty in the Shopify and WooCommerce CSVs.

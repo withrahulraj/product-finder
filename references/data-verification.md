@@ -1,23 +1,24 @@
-# Data verification, confidence and `pending`
+# Data verification, self-resolution and publish-ready output
 
-The rule behind this file: **never present a guess as a fact.** When something can't be found or confirmed, keep the product, leave the value empty, and mark it `pending` so the owner (or a later run) can finish it. Do not drop a good product just because one detail is missing, and never fill the gap with a made-up value.
+The pipeline runs **without the store owner**. This skill's output goes straight to the next agent (product-seo-optimise-), which uploads and **publishes** the products. Nothing is left in draft and nobody fills gaps by hand. So this skill has two jobs, and must do both:
+
+1. **Never present a guess as a fact.** Every value you fill has evidence.
+2. **Hand over products that can be published as they are.** Resolve missing data yourself. Where a single optional field truly can't be verified, leave just that field empty; don't block the product.
 
 ---
 
 ## 1. Every filled value needs evidence
 
-For every field you fill (specs, GMC attributes, supplier price, shipping, delivery days, competitor prices), record in the product's `evidence` object:
+For every field you fill (specs, GMC attributes, variant options and images, supplier price, shipping, delivery days, competitor prices), record in the product's `evidence` object:
 
 | Key | What to write |
 |---|---|
 | `value` | The value as filled in the record |
 | `source` | The URL of the page it came from (a page you opened in this run) |
-| `source_type` | `supplier_page`, `supplier_spec_sheet`, `second_supplier`, `competitor_listing`, `marketplace`, `official_doc`, `customer_reviews`, `calculated` |
-| `confidence` | `high`, `medium` or `low` (see §2) |
+| `source_type` | `supplier_page`, `supplier_spec_sheet`, `second_supplier`, `competitor_listing`, `marketplace`, `official_doc`, `customer_reviews`, `customer_photos`, `calculated` |
+| `confidence` | `high` or `medium` (see §2) |
 | `checked_on` | Date you saw it (YYYY-MM-DD) |
-| `note` | Optional: conversion done, conflicts found |
-
-Example:
+| `note` | Optional: conversion done, conflicts found and how settled |
 
 ```json
 "evidence": {
@@ -26,7 +27,7 @@ Example:
 }
 ```
 
-Fields you leave empty because they don't apply (e.g. `gender` for a lamp) need no evidence entry.
+Fields that don't apply (e.g. `gender` for a lamp) need no evidence entry.
 
 ---
 
@@ -34,94 +35,84 @@ Fields you leave empty because they don't apply (e.g. `gender` for a lamp) need 
 
 | Level | When | May it fill the field? |
 |---|---|---|
-| `high` | Stated clearly on the supplier's own page or spec sheet **and** confirmed by a second independent source (a second supplier, photos, an official document, or consistent customer reviews). Unit conversions of a high value stay high. | Yes |
-| `medium` | Stated clearly on **one** reliable source, nothing contradicts it. | Yes, but it shows in the report as "single source" |
-| `low` | Inferred, ambiguous, only in a marketplace title, only from a photo, from an unreliable page, or sources disagree. | **No.** Leave the field empty and mark it `pending`. Put the candidate value in the pending entry as an unverified lead. |
+| `high` | Stated clearly on the supplier's own page or spec sheet **and** confirmed by a second independent source (a second supplier, photos, customer photos, an official document, consistent reviews). Unit conversions of a high value stay high. | Yes |
+| `medium` | Stated clearly on **one** reliable source, nothing contradicts it. | Yes |
+| `low` | Inferred, ambiguous, only in a marketplace title, only guessed from a photo, from an unreliable page, or sources disagree and nothing settles it. | **No.** The field stays empty. |
 
-Things that are **never** evidence: your own general knowledge of what such products usually have, a different product's spec, an AI summary, a search snippet you didn't open, or a value you "would expect".
+Never evidence: your general knowledge of what such products usually have, a different product's spec, an AI summary, a search snippet you didn't open, or a value you "would expect".
 
-**Calculated values** (landed cost, margin, unit price per m²) are `calculated` and take the lowest confidence of their inputs. If any input is pending, the calculated value is pending too and left empty.
-
----
-
-## 3. When to mark something `pending`
-
-Mark a field pending (don't drop the product, don't invent) when:
-
-- a **required or strongly recommended GMC field** for that category can't be found on any source page after checking at least 2 suppliers;
-- the only value you have is `low` confidence, or sources **contradict** each other and none is clearly more reliable;
-- **supply is uncertain**: no supplier page shows a price, shipping cost/time to the target country, or stock; the item looks out of stock; only one questionable supplier exists; or the supplier page failed to load on re-check;
-- **pricing is thin**: fewer than 3 competitor prices from the target country could be found;
-- a **compliance document** is needed but not shown (e.g. UKCA/CE, EN 71, food-contact);
-- a **category ID** (Google product category) couldn't be looked up.
-
-Still **drop** a product (pending does not rescue it) when it fails the non-branded filter, is prohibited or restricted, shows recurring defects or safety issues in reviews, or clearly can't make a profit. Pending is for missing data, not for bad products.
+Calculated values (landed cost, margin, unit price per m²) are `calculated` and take the lowest confidence of their inputs.
 
 ---
 
-## 4. How to record `pending`
+## 3. Resolve missing data yourself first
 
-Every product carries a `data_status` object:
+When a value is missing, low confidence or contradictory, **work it out yourself before giving up on it.** In this order:
+
+1. **Read the whole supplier page again**: spec table, description, text inside images (size charts and spec images often hold the data), variant selector, Q&A, packaging photos.
+2. **Check 2–3 more suppliers of the same item** (same photos or same factory model number). Generic items are usually sold by many; one of them often lists the missing spec.
+3. **Check the factory/wholesale listing** (Alibaba, Made-in-China, 1688): factories list materials, dimensions, weight and certifications in more detail than dropshippers.
+4. **Read customer reviews and customer photos**: they confirm material, real size, colour accuracy and fit.
+5. **Check competitor listings of the same item** in the target country: useful to **confirm** a value you already have from a supplier (raising it to `high`), not as the only source for a spec.
+6. **Settle contradictions** by source quality: supplier spec sheet > supplier description > marketplace title. If two equally good sources still disagree, the field stays empty, or switch to another supplier whose data is consistent.
+
+### Variants and variant images
+
+- Every variant you offer needs its own option values, price, SKU and **its own image**. Find the image on the supplier page (variant selector images), on another supplier of the same item, or in the factory listing.
+- **If a variant's image or option data can't be found anywhere, drop that variant.** Don't offer a variant you can't show or describe. Keep the variants that are fully backed.
+- Never reuse one colour's photo for another colour.
+
+### Images in general
+
+- Record every usable supplier image URL (main, extra angles, details, variants). Supplier images are the starting point: the next agent cleans, converts and renames them before publishing. Note in `images_note` anything it should know (e.g. "image 3 has a supplier watermark").
+
+---
+
+## 4. When something still can't be verified
+
+After §3, decide by what kind of data it is:
+
+| What's missing | What you do |
+|---|---|
+| An **optional or recommended** field (e.g. weight, pattern, extra product_detail specs, lumens) | Leave **that field empty** and list it in `omitted_fields` with the reason. The product stays **publish-ready**. |
+| A **GMC-required field for that category and country** (e.g. colour, size, gender, age group for apparel in GB/US; an energy label where the law needs one) | The product can't be published honestly without it. **Replace the product** with the next-best candidate from your shortlist whose data is complete. |
+| **Supply** (no supplier page shows price, shipping to the country, delivery time and stock) | Replace the product. A product nobody can ship can't be published. |
+| **Competitor pricing** | Need 3+ prices from the target country. With exactly 2 after real effort, price within them and set `pricing_confidence` = `medium`. With fewer than 2, replace the product. |
+| A **compliance document** the law needs to sell it there (e.g. UKCA/CE for mains electrical goods, EN 71 for toys) that the supplier doesn't show | Replace the product. Don't publish something that may be illegal to sell. |
+| A **Google product category ID** | Look it up in Google's taxonomy file; it is always findable. If the file can't be reached, give the path and leave the ID empty (GMC accepts the path). |
+
+This is why Pass 1 gathers 2–3× more candidates than needed: the spares replace products that can't be completed. If the spares run out, research more candidates. Only if the niche truly has no more, deliver fewer products and say so in the report, rather than delivering products that can't be published.
+
+---
+
+## 5. How it's recorded
+
+Every product carries:
 
 ```json
-"data_status": {
-  "status": "pending",
-  "supply_status": "pending",
-  "pricing_status": "verified",
-  "pending_fields": [
-    {
-      "field": "material",
-      "reason": "Supplier lists 'PU', second supplier lists 'genuine leather'; photos don't settle it",
-      "needed": "Supplier confirmation or sample",
-      "unverified_lead": "PU leather",
-      "lead_source": "https://..."
-    },
-    {
-      "field": "supplier_shipping_to_country",
-      "reason": "No shipping cost shown for GB on any supplier page checked (3 checked)",
-      "needed": "Shipping quote to GB",
-      "unverified_lead": "",
-      "lead_source": ""
-    }
-  ],
-  "single_source_fields": ["product_weight"],
-  "notes": ""
-}
+"publish_ready": true,
+"omitted_fields": [
+  {"field": "product_weight", "reason": "No supplier lists weight; 4 suppliers and factory listing checked", "unverified_lead": "", "lead_source": ""},
+  {"field": "pattern", "reason": "Not stated; photos ambiguous (solid or slub texture)", "unverified_lead": "Solid", "lead_source": "https://..."}
+],
+"pricing_confidence": "high",
+"single_source_fields": ["plug"]
 ```
 
-Rules:
-
-- `status` is `verified` only when **no** field is pending. Otherwise `pending`.
-- `supply_status`: `confirmed` when a supplier page you opened in this run shows price, shipping to the country, delivery time and stock; otherwise `pending`.
-- `pricing_status`: `verified` when 3+ competitor prices from the target country are recorded; otherwise `pending`.
-- Owner-only items (store brand, GTINs they own, own photos, product URL after import) are **not** pending; they stay in `gmc_audit.owner_to_supply`.
-- The `unverified_lead` is shown to the owner as a hint only. It never goes into a CSV field.
-- The field itself stays **empty** in the record and in the CSVs.
+- `publish_ready` is `true` only when every GMC-required field is filled with evidence, supply is confirmed and pricing has at least 2 competitor prices. Every product you deliver must be `true`.
+- `omitted_fields` lists optional fields left empty and why. The `unverified_lead` is a note only: it is **never** written into any field or CSV.
+- `pricing_confidence`: `high` with 3+ competitor prices, `medium` with 2.
+- `single_source_fields`: fields filled at `medium` confidence, for transparency.
+- Store-level items (store brand if not given, product URL after upload) are filled by the next agent from the store. They are not gaps: list them in `gmc_audit.handled_downstream`.
 
 ---
 
-## 5. How pending shows in the outputs
-
-So the owner can filter and finish pending products quickly:
+## 6. How it shows in the outputs
 
 | Output | What appears |
 |---|---|
-| `products.json` | `data_status` and `evidence` on every product |
-| `shopify-products.csv` | Tags `data-pending` and, where it applies, `supply-pending` / `price-pending`. Products always import as drafts. |
-| `woocommerce-products.csv` | Same tags, plus columns `meta:pf_data_status`, `meta:pf_supply_status`, `meta:pf_pending_fields` (stored as custom fields). |
-| `profit-margin.csv` | Columns `Data status`, `Supply status`, `Pricing status`, `Pending fields`. Margin cells stay empty if cost or price is pending. |
-| `pending-review.csv` | **One row per pending item**: SKU, title, field, reason, what's needed, unverified lead, lead source. This is the owner's to-do list. |
-| `research-report.md` | A "Pending" section: how many products are verified vs pending, and the most important items to confirm first. |
-
----
-
-## 6. Finishing pending items later
-
-When the owner (or a later agent) confirms a value:
-
-1. Fill the field and add its `evidence` entry with the new source and confidence.
-2. Remove it from `pending_fields`.
-3. If no pending fields remain, set `status` to `verified` (and `supply_status` / `pricing_status` as they now stand).
-4. Re-run `scripts/export.py` so the CSVs and margin sheet update.
-
-Only products with `data_status.status` = `verified` should be treated as ready to publish. Pending products can be imported as drafts for review but should not go live until finished.
+| `products.json` | `evidence`, `publish_ready`, `omitted_fields`, `pricing_confidence`, `research_log` on every product |
+| `shopify-products.csv` / `woocommerce-products.csv` | Publish-ready products are set to **active / published**. Omitted fields are simply empty. (A product that isn't publish-ready is exported as a draft and the exporter warns; that should never happen in a finished run.) |
+| `profit-margin.csv` | Columns `Publish ready`, `Pricing confidence`, `Omitted fields` |
+| `omitted-fields.csv` | One row per omitted field: SKU, field, reason. A record for transparency, not a to-do list. |
+| `research-report.md` | Products delivered, products replaced (and why), and the most common omitted fields |
