@@ -1,5 +1,5 @@
 {
-  "_comment": "Example only. All products, suppliers, URLs and prices below are made up to show the format. Fill one record per product. Leave unknown values empty and list them in gmc_audit.",
+  "_comment": "Example only. All products, suppliers, URLs and prices below are made up to show the format. Fill one record per product. Every filled value needs an evidence entry; leave unknown or unconfirmed values empty and list them in data_status.pending_fields (see references/data-verification.md).",
   "run": {
     "niche": "minimalist women's loungewear and home lighting (example)",
     "target_country": "GB",
@@ -327,7 +327,128 @@
           "own product photos"
         ],
         "flags": []
-      }
+      },
+      "evidence": {
+        "material": {
+          "value": "Linen/Cotton",
+          "source": "https://example.com/supplier/item/123",
+          "source_type": "supplier_spec_sheet",
+          "confidence": "high",
+          "checked_on": "2026-12-29",
+          "note": "55/45 blend also stated by second supplier; customer photos show label"
+        },
+        "size": {
+          "value": "S, M",
+          "source": "https://example.com/supplier/item/123",
+          "source_type": "supplier_page",
+          "confidence": "high",
+          "checked_on": "2026-12-29",
+          "note": "Converted from CN sizes with supplier's size chart"
+        },
+        "product_weight": {
+          "value": "220 g",
+          "source": "https://example.com/supplier/item/123",
+          "source_type": "supplier_page",
+          "confidence": "medium",
+          "checked_on": "2026-12-29"
+        },
+        "supplier_price": {
+          "value": "8.20 USD",
+          "source": "https://example.com/supplier/item/123",
+          "source_type": "supplier_page",
+          "confidence": "high",
+          "checked_on": "2026-12-29"
+        },
+        "shipping_cost": {
+          "value": "3.70 USD to GB, 8-12 days",
+          "source": "https://example.com/supplier/item/123",
+          "source_type": "supplier_page",
+          "confidence": "high",
+          "checked_on": "2026-12-29"
+        },
+        "landed_cost": {
+          "value": "9.40 GBP",
+          "source": "",
+          "source_type": "calculated",
+          "confidence": "high",
+          "checked_on": "2026-12-29"
+        }
+      },
+      "data_status": {
+        "status": "verified",
+        "supply_status": "confirmed",
+        "pricing_status": "verified",
+        "pending_fields": [],
+        "single_source_fields": [
+          "product_weight"
+        ],
+        "notes": ""
+      },
+      "research_log": [
+        {
+          "step": "demand",
+          "source": "Amazon UK",
+          "url": "https://example.com/amazon-uk/linen-shirt",
+          "found": "Similar unbranded shirts in top 100 Women's Shirts, 1,200 reviews, 4.3★",
+          "checked_on": "2026-12-29"
+        },
+        {
+          "step": "trend",
+          "source": "Google Trends (GB)",
+          "url": "https://example.com/trends/linen-shirt",
+          "found": "Evergreen with Apr–Aug peak, 5-year rising",
+          "checked_on": "2026-12-29"
+        },
+        {
+          "step": "supplier",
+          "source": "AliExpress",
+          "url": "https://example.com/supplier/item/123",
+          "found": "$8.20 + $3.70 to GB, 8-12 days, 3.1k orders, store 5 yrs, 96.8% positive, spec table 55% linen",
+          "checked_on": "2026-12-29"
+        },
+        {
+          "step": "supplier-2",
+          "source": "AliExpress",
+          "url": "https://example.com/supplier/item/456",
+          "found": "$7.60, same blend stated, 15-20 days, fewer reviews",
+          "checked_on": "2026-12-29"
+        },
+        {
+          "step": "competitor",
+          "source": "Google Shopping UK",
+          "url": "https://example.com/shopping/linen-shirt",
+          "found": "£32.00 high-street listing; 40+ sellers on main keyword",
+          "checked_on": "2026-12-29"
+        },
+        {
+          "step": "competitor",
+          "source": "Competitor Shopify store",
+          "url": "https://example.com/store/linen-shirt",
+          "found": "£34.95, 4.8★ (85), only 2 colours",
+          "checked_on": "2026-12-29"
+        },
+        {
+          "step": "reviews",
+          "source": "Amazon UK",
+          "url": "https://example.com/amazon-uk/linen-shirt",
+          "found": "Read 12 low-star, 15 high-star: runs large, thin on cheap versions; soft, breathable",
+          "checked_on": "2026-12-29"
+        },
+        {
+          "step": "price-floor",
+          "source": "Temu UK",
+          "url": "https://example.com/temu/linen-shirt",
+          "found": "£14.99 for a thinner polyester-linen mix",
+          "checked_on": "2026-12-29"
+        },
+        {
+          "step": "re-check",
+          "source": "AliExpress",
+          "url": "https://example.com/supplier/item/123",
+          "found": "Price and stock unchanged at final check",
+          "checked_on": "2026-12-29"
+        }
+      ]
     },
     {
       "sku": "PF-LMP-001",
@@ -569,7 +690,136 @@
         "flags": [
           "Lamp sold without bulb: no energy label needed for the luminaire itself; if a bulb is bundled, add certification/energy class."
         ]
-      }
+      },
+      "evidence": {
+        "dimensions": {
+          "value": "25 x 25 x 35 cm",
+          "source": "https://example.com/supplier/product/789",
+          "source_type": "supplier_spec_sheet",
+          "confidence": "high",
+          "checked_on": "2026-12-29",
+          "note": "Matches dimension diagram in photos"
+        },
+        "material": {
+          "value": "Glass/Metal",
+          "source": "https://example.com/supplier/product/789",
+          "source_type": "supplier_spec_sheet",
+          "confidence": "high",
+          "checked_on": "2026-12-29",
+          "note": "Opal glass confirmed in customer photos and by second supplier"
+        },
+        "socket_and_wattage": {
+          "value": "E14, max 25 W",
+          "source": "https://example.com/supplier/product/789",
+          "source_type": "supplier_spec_sheet",
+          "confidence": "high",
+          "checked_on": "2026-12-29"
+        },
+        "plug": {
+          "value": "UK 3-pin",
+          "source": "https://example.com/supplier/product/789",
+          "source_type": "supplier_page",
+          "confidence": "medium",
+          "checked_on": "2026-12-29"
+        },
+        "supplier_price": {
+          "value": "14.50 USD",
+          "source": "https://example.com/supplier/product/789",
+          "source_type": "supplier_page",
+          "confidence": "high",
+          "checked_on": "2026-12-29"
+        },
+        "shipping_cost": {
+          "value": "4.50 USD, UK warehouse, 3-6 days",
+          "source": "https://example.com/supplier/product/789",
+          "source_type": "supplier_page",
+          "confidence": "high",
+          "checked_on": "2026-12-29"
+        }
+      },
+      "data_status": {
+        "status": "pending",
+        "supply_status": "confirmed",
+        "pricing_status": "verified",
+        "pending_fields": [
+          {
+            "field": "certification (UKCA/CE)",
+            "reason": "Supplier page mentions 'CE' in a photo only; no UKCA or CE document shown",
+            "needed": "Declaration of conformity from the supplier",
+            "unverified_lead": "CE",
+            "lead_source": "https://example.com/supplier/product/789"
+          },
+          {
+            "field": "google_product_category id",
+            "reason": "Taxonomy ID not looked up in this example",
+            "needed": "Look up ID in Google's taxonomy file",
+            "unverified_lead": "",
+            "lead_source": ""
+          }
+        ],
+        "single_source_fields": [
+          "plug"
+        ],
+        "notes": "Everything else verified; safe to import as a draft, not to publish until the certificate is confirmed."
+      },
+      "research_log": [
+        {
+          "step": "demand",
+          "source": "Amazon UK",
+          "url": "https://example.com/amazon-uk/mushroom-lamp",
+          "found": "640 reviews, 4.5★, recent reviews this month",
+          "checked_on": "2026-12-29"
+        },
+        {
+          "step": "demand",
+          "source": "Meta Ad Library",
+          "url": "https://example.com/ads/mushroom-lamp",
+          "found": "3 UK stores running ads 40+ days",
+          "checked_on": "2026-12-29"
+        },
+        {
+          "step": "supplier",
+          "source": "CJdropshipping",
+          "url": "https://example.com/supplier/product/789",
+          "found": "$14.50, UK warehouse 3-6 days, spec table, private label offered",
+          "checked_on": "2026-12-29"
+        },
+        {
+          "step": "supplier-2",
+          "source": "AliExpress",
+          "url": "https://example.com/supplier/item/790",
+          "found": "$12.90, ships from CN 10-15 days, plastic shade on cheaper option",
+          "checked_on": "2026-12-29"
+        },
+        {
+          "step": "competitor",
+          "source": "Google Shopping UK",
+          "url": "https://example.com/shopping/mushroom-lamp",
+          "found": "£45.00 homeware retailer, 4.4★ (95)",
+          "checked_on": "2026-12-29"
+        },
+        {
+          "step": "competitor",
+          "source": "Competitor Shopify store",
+          "url": "https://example.com/store/mushroom-lamp",
+          "found": "£49.00, ships from abroad 10+ days",
+          "checked_on": "2026-12-29"
+        },
+        {
+          "step": "reviews",
+          "source": "Amazon UK",
+          "url": "https://example.com/amazon-uk/mushroom-lamp",
+          "found": "Read 10 low-star, 12 high-star: breakage in transit, short cable; warm light, looks expensive",
+          "checked_on": "2026-12-29"
+        },
+        {
+          "step": "re-check",
+          "source": "CJdropshipping",
+          "url": "https://example.com/supplier/product/789",
+          "found": "Price and UK stock unchanged; certificate still not shown",
+          "checked_on": "2026-12-29"
+        }
+      ]
     }
   ]
 }

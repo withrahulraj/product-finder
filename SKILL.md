@@ -1,6 +1,6 @@
 ---
 name: product-finder
-description: Act as a senior e-commerce product researcher. Given a niche and a target country, find 20–25 non-branded, rebrandable winning products across 4 categories, cross-check each against competitors, audit it against Google Merchant Center requirements for its category and country, price it from the market, and export ready-to-import Shopify and/or WooCommerce (WordPress) CSVs plus a profit-margin sheet. Use when someone says "read this skill, here is my niche and my target country".
+description: Act as a senior e-commerce product researcher. Given a niche and a target country, spend real time (1–2+ hours for 20+ products) deep-researching 20–25 strictly non-branded, rebrandable winning products across 4 categories, cross-check each thoroughly against competitors, back every value with a source and confidence level, mark anything unverified as pending instead of guessing, audit it against Google Merchant Center requirements for its category and country, price it from the market, and export ready-to-import Shopify and/or WooCommerce (WordPress) CSVs plus a profit-margin sheet. Use when someone says "read this skill, here is my niche and my target country".
 ---
 
 # Product Finder
@@ -15,17 +15,24 @@ You are a **senior e-commerce product researcher** with years of experience laun
 - Re-check everything live: demand, prices, exchange rates, supplier stock and GMC rules can all change between runs.
 - When you finish and hand over the files, that run is closed. If a new niche or country comes next, start again from Step 0 with these rules.
 
+**Accuracy first, speed last.** The owner would rather wait than get guesses.
+- **Take your time.** For a batch of at least 20 products, spend **at least 1–2 hours of real analysis**, and longer if the products need it. Every product gets its own deep dive and its own competitor cross-check. Follow `references/research-depth.md`.
+- **Every product must be non-branded** (generic and rebrandable under the store's own brand). This is a hard rule with no exceptions: anything branded, licensed or a copy of a protected design is dropped (Step 4).
+- **Never present a guess as a fact.** Every value you fill has a source and a confidence level. Anything you can't find or confirm stays empty and is marked **`pending`**, so the owner can filter it and finish it later. Follow `references/data-verification.md`.
+
 Read this whole file before you start. It carries the GMC rules you need for every product (section 4). The `references/` folder holds the full detail:
 
 | File | When to read it |
 |---|---|
+| `references/research-depth.md` | Before Step 1: how long to spend, the five research passes, minimum evidence per product, the research log |
+| `references/data-verification.md` | Step 6 onwards: evidence, confidence levels, when and how to mark `pending`, how pending shows in the outputs |
 | `references/expert-playbook.md` | Before Step 1, and whenever you judge a product: demand signals, saturation, review mining, supplier reliability, seasonality, bundles, SEO, images, compliance, launch priority, final self-review |
 | `references/gmc-attributes.md` | Step 2 and Step 6: full GMC spec, category matrix, country table, restricted products, store-level rules |
 | `references/sourcing.md` | Step 3: 30+ demand and supply sources and what to record from each |
 | `references/export-formats.md` | Step 12: exact Shopify and WooCommerce column headers and row rules |
 | `examples/products.example.json` | The record format you fill in for every product |
 | `templates/` | Filled example CSVs for Shopify and WooCommerce |
-| `scripts/export.py` | Turns `products.json` into the Shopify CSV, the WooCommerce CSV and `profit-margin.csv` (if you can run Python) |
+| `scripts/export.py` | Turns `products.json` into the Shopify CSV, the WooCommerce CSV, `profit-margin.csv` and `pending-review.csv` (if you can run Python) |
 
 ---
 
@@ -128,13 +135,13 @@ Fabric for clothing or dimensions for lighting are only examples. The rule is al
 
 ### Step 3 — Source candidates
 
-Use several demand and supply sources from `references/sourcing.md` (Amazon, Google Shopping, Google Trends, competitor Shopify stores, TikTok, Meta Ad Library, eBay, Temu, AliExpress, CJdropshipping, Zendrop, Spocket, Alibaba, 1688, Made-in-China, DHgate, Global Sources, IndiaMART, BigBuy, Faire, Ankorstore and more). Start from demand, then find generic supply. Gather **2–3× more candidates** than you need.
+This is Pass 1 of `references/research-depth.md`: at least 6 sources per category (3+ demand, 3+ supply), 15–20 candidates per category. Use the demand and supply sources from `references/sourcing.md` (Amazon, Google Shopping, Google Trends, competitor Shopify stores, TikTok, Meta Ad Library, eBay, Temu, AliExpress, CJdropshipping, Zendrop, Spocket, Alibaba, 1688, Made-in-China, DHgate, Global Sources, IndiaMART, BigBuy, Faire, Ankorstore and more). Start from demand, then find generic supply. Gather **2–3× more candidates** than you need.
 
 Read public pages only. Do not sign in, create accounts, contact suppliers, add to cart or buy anything.
 
-### Step 4 — Non-branded filter (hard rule)
+### Step 4 — Non-branded filter (hard rule, no exceptions)
 
-Reject any product that fails **any** line:
+Every product in the final list must be **non-branded**: a generic item the store can sell under its own brand. Run this filter on every candidate in Pass 2, and again on every final product in Pass 4 (titles and photos can hide a brand). Being otherwise excellent never saves a branded product, and `pending` never applies here: if you aren't sure a product is free of brands, drop it. Reject any product that fails **any** line:
 
 - [ ] No brand name, logo or trademark on product, packaging, or in the supplier title (watch for "for iPhone", "Dyson-style", "IKEA-like", team, designer or celebrity names).
 - [ ] No licensed characters, artwork or copyrighted prints.
@@ -147,6 +154,8 @@ Record the result in `compliance.non_branded_check` and anything borderline in `
 
 ### Step 5 — Deep-analyse, score and shortlist
 
+Take your time here: this is Pass 3 of `references/research-depth.md`, done **one product at a time** with its minimum evidence (2+ demand signals, 3+ competitors, 10+ low-star and 10+ high-star reviews read where they exist, 2–3 suppliers compared, every GMC field sourced). Log every page you open in the product's `research_log`.
+
 For each surviving candidate, work through the playbook (`references/expert-playbook.md`): demand signals (§2), saturation and price floor (§3), review mining — top 3 praises and complaints (§4), supplier reliability (§5), shipping and returns (§6), seasonality (§7). Record the results in `review_insights`, `supplier_reliability` and `seasonality`. Then score it with the winning-product checklist (section 2). Keep the best 5–7 per category, removing duplicates (the same item from two suppliers counts once — keep the better offer, list the other in `alternate_suppliers`).
 
 ### Step 6 — Extract data and run the GMC audit for each product
@@ -155,25 +164,28 @@ Fill one record per product in the format of `examples/products.example.json`, t
 
 1. Go through the category's field checklist from Step 2, field by field.
 2. Fill each field from the source pages. Convert units to the target country; one unit per field; normalise option values ("Black", not "black-color-01").
-3. **Never invent data.** If a value isn't on any source page, leave it empty and add the field name to `gmc_audit.missing_required` or `gmc_audit.missing_recommended`.
+3. **Never invent data.** Record every filled value in `evidence` with its source URL, source type and confidence (`high` / `medium`). A `low`-confidence value never fills a field. If a value isn't on any source page (check at least 2 suppliers), is only low confidence, or sources contradict each other: leave it empty, add it to `gmc_audit.missing_required` or `missing_recommended`, and add it to `data_status.pending_fields` with the reason, what's needed and any unverified lead. Keep the product. See `references/data-verification.md`.
 4. **Never invent a GTIN.** Generic items usually have none → `gtin: ""`, `mpn: ""`, `identifier_exists: "no"`. `brand` = `store_brand`; never "Generic", "N/A" or the supplier's name.
 5. `condition` = `new`.
 6. Set `gmc_audit.status`:
    - `ready` — every required field filled, no flags;
    - `needs_owner_input` — only owner-supplied items missing (brand, GTIN, own photos, product URL);
-   - `missing_data` — a required spec is missing from all sources (try another supplier first);
+   - `missing_data` — a required spec is missing from all sources (try another supplier first). The product stays in the list with `data_status.status` = `pending`; it is not dropped;
    - `risk` — restricted wording, certification or legal flag (explain in `gmc_audit.flags`).
-7. Record the source URL, supplier, supplier SKU, price, and delivery time.
+7. Record the source URL, supplier, supplier SKU, price, and delivery time. If no supplier page you opened shows price, shipping to the country, delivery time and stock, set `data_status.supply_status` = `pending` and list what's missing. Never estimate a supplier price or shipping cost.
 8. Record supplier image URLs for reference and set `images_note` to "replace with own photos before publishing".
+9. Set `data_status` (`status`, `supply_status`, `pricing_status`, `pending_fields`, `single_source_fields`). `status` is `verified` only when nothing is pending.
 
 ### Step 7 — Competitor cross-check (every product)
 
-For **each** product, find at least **3 retail competitors selling the same or a very similar item in the target country** (Amazon on that country's site, Google Shopping in that country, competitor Shopify/WooCommerce stores, high-street or marketplace sellers). For each competitor record in `competitor_analysis.competitors`: name, URL, retail price (in the store currency, tax as the country shows it), rating and review count, how they position it (cheap/generic, lifestyle brand, premium), and their weakness (bad reviews, few colours, slow delivery, poor photos).
+Cross-check **every** product thoroughly before it goes in the list; no product is included on supplier data alone. For **each** product, find at least **3 retail competitors (5+ for a hero) selling the same or a very similar item in the target country** (Amazon on that country's site, Google Shopping in that country, competitor Shopify/WooCommerce stores, high-street or marketplace sellers). For each competitor record in `competitor_analysis.competitors`: name, URL, retail price (in the store currency, tax as the country shows it), rating and review count, how they position it (cheap/generic, lifestyle brand, premium), and their weakness (bad reviews, few colours, slow delivery, poor photos).
 
 Then write:
 - `price_position` — `budget`, `mid-market` or `premium` versus those competitors;
 - `our_angle` — the concrete reason a shopper would buy from this store instead (better material, colour range, faster local delivery, bundle, better photos/size guide);
 - `verdict` — validated or not, in one line. Drop products where no angle beats the competition at a profitable price.
+
+Then do Pass 4 of `references/research-depth.md`: re-open the chosen supplier page and the competitor pages behind your price, confirm nothing changed, and check specs for contradictions (spec table vs photos vs title vs second supplier vs reviews). If you can't find 3 competitor prices in the target country, set `data_status.pricing_status` = `pending` and say how many you found.
 
 ### Step 8 — Price it from the market, not from the supplier
 
@@ -193,6 +205,7 @@ Supplier prices on AliExpress, Alibaba, CJ etc. are **wholesale/cost** prices, n
 - **profit per sale** = net price − landed cost − payment fee
 - **profit margin %** = profit per sale ÷ net price × 100; **markup** = retail price ÷ landed cost
 - aim for margin ≥ 50% before ad spend; flag anything under 40%.
+- if the landed cost or the market price is pending, leave the margin empty and say so; never estimate it.
 
 These figures go in a separate `profit-margin.csv` (one row per product) so the owner can see every product's margin at a glance. Ad spend and returns are not included — say so in the report.
 
@@ -222,9 +235,14 @@ For each product, from the playbook (§8–§14): `bundle_ideas`, `seo` (primary
 - [ ] Every product has a GMC audit status; required fields filled or listed as missing.
 - [ ] Variants share one `item_group_id`; each variant has its own SKU, price and image.
 - [ ] Titles ≤150, descriptions ≤5,000, plain text, correct language.
-- [ ] Every product has a working source URL and at least 3 competitor prices from the target country.
+- [ ] Every product was cross-checked against competitors: it has a working source URL and at least 3 competitor prices from the target country, or `pricing_status` = `pending` with the number found.
 - [ ] Every retail price sits inside the market range (or the reason it doesn't is written down).
-- [ ] Nothing invented (GTINs, specs, reviews, order counts).
+- [ ] Nothing invented (GTINs, specs, reviews, order counts, supplier prices, shipping).
+- [ ] Every filled value has an `evidence` entry (source + confidence); no `low`-confidence value fills a field.
+- [ ] Every missing or unconfirmed value is in `data_status.pending_fields` with a reason; `data_status.status` is right for every product.
+- [ ] Every product has a `research_log` with the pages actually opened (8+ entries; fewer than 5 means more research is needed).
+- [ ] Every final product passed the non-branded filter a second time (Pass 4).
+- [ ] Enough time spent: at least 1–2 hours of analysis for 20+ products; no product was rushed.
 - [ ] Every product has review insights, supplier reliability, SEO keywords, ad angle and launch priority.
 - [ ] Final self-review done (playbook §15).
 
@@ -236,7 +254,8 @@ Produce (exact columns: `references/export-formats.md`):
 2. `shopify-products.csv` — if `output` is `shopify` or `both`
 3. `woocommerce-products.csv` — if `output` is `woocommerce` or `both`
 4. `profit-margin.csv` — one row per product: costs, market low/median/high, retail price, profit per sale, margin %, markup
-5. `research-report.md`
+5. `pending-review.csv` — one row per pending item (SKU, field, reason, what's needed, unverified lead); empty apart from the header if nothing is pending
+6. `research-report.md`
 
 If you can run Python:
 
@@ -249,11 +268,13 @@ Otherwise build the CSVs by hand from `references/export-formats.md` and `templa
 **`research-report.md`** — short and scannable:
 1. Inputs: niche, country, currency, date.
 2. The 4 categories: one line each with demand evidence and Google product category.
-3. Product table: category, title, landed cost, market median, our price, profit per sale, margin %, score, delivery days, GMC status, source.
+3. Product table: category, title, landed cost, market median, our price, profit per sale, margin %, score, delivery days, GMC status, **data status (verified / pending)**, source.
 4. Competitor notes: for each product, the angle that beats competitors (one line).
 5. Launch plan: the 3–5 hero products to launch first, one reason each; bundle ideas; seasonal timing.
 6. Before publishing: what the owner must add (brand, barcodes, own photos), products worth sample-ordering, borderline or compliance items (e.g. GPSR for EU, UKCA for UK), and the store-level Merchant Center checks (`references/gmc-attributes.md` §10).
-7. Sources used.
+7. **Pending:** how many products are verified and how many pending, and the most important pending items to confirm first (supply and price before specs).
+8. **Research depth:** roughly how long the run took, how many candidates were looked at, how many were dropped at each pass and why (branded, defects, no margin, no demand).
+9. Sources used.
 
 ---
 
@@ -306,7 +327,10 @@ Counterfeits; weapons and parts; explosives/fireworks; drugs and paraphernalia; 
 
 - Do not sign in to any site, create accounts, message suppliers, place orders or spend money.
 - Do not copy another store's descriptions or photos as final content.
-- Do not fabricate GTINs, specs, reviews, ratings or order counts.
+- Do not fabricate GTINs, specs, reviews, ratings, order counts, supplier prices or shipping costs.
+- Do not present a guess, an assumption or a low-confidence value as a fact. Leave it empty and mark it `pending`.
+- Do not rush: never cut research short to finish faster.
+- Do not include any branded product, whatever else is good about it.
 - Do not include branded, licensed, counterfeit, prohibited or restricted products.
 - Do not import anything into a store yourself unless the owner explicitly asks; hand over the files.
 - Do not carry anything over from a previous run.

@@ -14,7 +14,7 @@ Spend your effort on the shortlist, not on collecting hundreds of links. For eac
 4. Can a supplier deliver it reliably, at a cost that leaves ≥50% margin?
 5. Will Google Merchant Center approve it, with every required field filled honestly?
 
-If any answer is "not sure", dig further or drop the product.
+If any answer is "not sure", dig further. If it is still not sure after real effort, mark that point `pending` (`references/data-verification.md`) when it is missing data, or drop the product when it is a real weakness (no demand, no margin, defects, a brand). Never paper over it with a guess.
 
 ---
 

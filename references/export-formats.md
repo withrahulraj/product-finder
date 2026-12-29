@@ -153,5 +153,29 @@ One row per product, so the owner sees every product's numbers at a glance. Amou
 | `Profit margin %` | Profit per sale ÷ net price × 100 |
 | `Markup (x)` | Retail price ÷ landed cost |
 | `Delivery days`, `GMC status`, `Score`, `Launch priority` | From the record |
+| `Data status` | `verified` or `pending` (from `data_status.status`) |
+| `Supply status`, `Pricing status` | `confirmed`/`pending` and `verified`/`pending` |
+| `Pending fields` | The fields still to confirm, separated by `; ` |
 
-Ad spend, returns and platform subscription fees are **not** included; say so in the report.
+Ad spend, returns and platform subscription fees are **not** included; say so in the report. If the supply or the cost is pending, the profit cells stay empty: the margin is never estimated.
+
+---
+
+## 4. Pending review sheet (`pending-review.csv`)
+
+One row per pending item, so the owner has a single to-do list of everything that couldn't be verified. Rules for what counts as pending are in `references/data-verification.md`.
+
+| Column | Meaning |
+|---|---|
+| `SKU`, `Title`, `Category` | Product |
+| `Data status`, `Supply status`, `Pricing status` | Product-level status |
+| `Field` | The field that is pending (e.g. `material`, `supplier_shipping_to_country`) |
+| `Reason` | Why it's pending (not found, low confidence, sources disagree) |
+| `What is needed` | What would settle it (supplier confirmation, sample, document, another source) |
+| `Unverified lead (not used)` | A possible value seen on a page, shown as a hint only. It is never put in the product CSVs. |
+| `Lead source` | Where that hint was seen |
+
+### Pending in the product CSVs
+
+- **Shopify:** pending products get the tags `data-pending` (and `supply-pending` / `price-pending` where they apply), so the owner can filter them in Products. They import as drafts like every product. Pending fields are left empty.
+- **WooCommerce:** the same tags, plus the columns `meta:pf_data_status`, `meta:pf_supply_status`, `meta:pf_pricing_status` and `meta:pf_pending_fields`, which the WooCommerce importer stores as custom fields on the product.
