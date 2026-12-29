@@ -22,6 +22,22 @@ You are a **senior e-commerce product researcher** with years of experience laun
 - **Never present a guess as a fact.** Every value you fill has a source and a confidence level. When data is missing, **resolve it yourself** (more suppliers, factory listings, spec images, reviews). If one optional field still can't be verified, leave only that field empty; the product stays publish-ready. If a GMC-required field, the supply or the pricing can't be verified, replace the product with a better candidate. Follow `references/data-verification.md`.
 - **Don't stop to ask.** Make the reasonable choice, record it, and keep going.
 
+### Hard gates: a product without proof is not a product
+
+Earlier runs produced 50 products in about 5 minutes. That is not research, and this skill forbids it. These gates are checked by `scripts/validate.py`, and `scripts/export.py` runs the same checks before writing anything:
+
+- **No products from memory.** Never name, recall or invent a product, supplier, price or spec from your own knowledge. Every product must come from pages you actually **opened and read in this run**. The URLs you record are the proof that the research was done.
+- **Every product must carry, with real URLs** (each a page you opened, with the date and time you read it):
+  - **G1** at least **2 demand signals** in `demand_evidence` (search interest, trend, bestseller rank, orders, reviews), at least one showing real purchases;
+  - **G2** at least **3 competitor listings** in the target country, each with URL and price, in `competitor_analysis.competitors` and `pricing.market_prices`;
+  - **G3** at least **2 supplier listings** in `supplier_listings`, each with URL and price, one marked `chosen` with shipping cost and delivery days;
+  - **G4** a `research_log` of at least **8 pages** (6+ different URLs), each with what you found and `checked_at` (date and time);
+  - **G5** an `evidence` entry with a source URL and `high`/`medium` confidence for every filled value;
+  - **G6** 3+ praises and 3+ complaints from reviews you read;
+  - **G7** a passed non-branded check; **G8** `publish_ready`, `gmc_risk` and `rank_in_category` set.
+- **A product that fails any gate is invalid.** Do the missing research or replace it with another candidate; never hand it over. The exporter leaves invalid products out of every CSV and lists them in `rejected-products.csv`.
+- **Speed is a red flag, not a skill.** If the whole list is produced in a few minutes, the research was not done. Record `run.started_at` when you begin and `run.finished_at` when you finish: a run faster than **1 hour per 20 products (3 minutes per product)** fails validation and the exporter writes nothing. That floor is a minimum, not a target: real deep research usually takes longer. Never fake timestamps or URLs; a made-up URL is the same as invented data.
+
 Read this whole file before you start. It carries the GMC rules you need for every product (section 4). The `references/` folder holds the full detail:
 
 | File | When to read it |
@@ -34,7 +50,8 @@ Read this whole file before you start. It carries the GMC rules you need for eve
 | `references/export-formats.md` | Step 12: exact Shopify and WooCommerce column headers and row rules |
 | `examples/products.example.json` | The record format you fill in for every product |
 | `templates/` | Filled example CSVs for Shopify and WooCommerce |
-| `scripts/export.py` | Turns `products.json` into the Shopify CSV, the WooCommerce CSV, `profit-margin.csv` and `omitted-fields.csv` (if you can run Python) |
+| `scripts/validate.py` | Step 11: checks every product against the hard gates (section 0) and the run against the time floor |
+| `scripts/export.py` | Checks the same gates, then turns `products.json` into the Shopify CSV, the WooCommerce CSV, `profit-margin.csv` and `omitted-fields.csv` (if you can run Python) |
 
 ---
 
@@ -114,6 +131,9 @@ Also check **data completeness** before a product makes the final list: every GM
 
 ### Step 0 — Set the country context
 
+Record `run.started_at` (date and time) now.
+
+
 Write down for the target country (country table in `references/gmc-attributes.md`):
 - currency; VAT/GST **included** in price everywhere except US and Canada
 - language and spelling for titles/descriptions (copy must be in the country's main language)
@@ -191,7 +211,7 @@ Then write:
 - `our_angle` — the concrete reason a shopper would buy from this store instead (better material, colour range, faster local delivery, bundle, better photos/size guide);
 - `verdict` — validated or not, in one line. Drop products where no angle beats the competition at a profitable price.
 
-Then do Pass 4 of `references/research-depth.md`: re-open the chosen supplier page and the competitor pages behind your price, confirm nothing changed, and check specs for contradictions (spec table vs photos vs title vs second supplier vs reviews). If you can only find 2 competitor prices in the target country after real effort, price within them and set `pricing_confidence` = `medium`; with fewer than 2, replace the product.
+Then do Pass 4 of `references/research-depth.md`: re-open the chosen supplier page and the competitor pages behind your price, confirm nothing changed, and check specs for contradictions (spec table vs photos vs title vs second supplier vs reviews). At least 3 competitor prices from the target country are required (gate G2); with fewer, keep searching or replace the product. Set `pricing_confidence` = `high` with 5+ prices, `medium` with 3–4.
 
 ### Step 8 — Price it from the market, not from the supplier
 
@@ -234,7 +254,17 @@ No promo words ("free shipping", "best", "sale"), no ALL CAPS, no emojis, no key
 
 For each product, from the playbook (§8–§14): `bundle_ideas`, `seo` (primary + secondary keywords used in title, handle and SEO fields), `ad_angle`, `price_band`, `season_label`, and `launch_priority` (`hero` / `test` / `filler`; pick 2–4 heroes per category). These feed Google custom labels 0–4 in the Shopify export.
 
-### Step 11 — Quality check
+### Step 11 — Quality check and validation
+
+Record `run.finished_at`, then run the validator and fix every failure (more research, or replace the product) until it passes:
+
+```bash
+python3 scripts/validate.py products.json --report gates.csv
+python3 scripts/validate.py products.json --check-urls   # if you have network access: also opens every URL once
+```
+
+The run is finished only when the validator prints `Result: PASS`. If you can't run Python, go through the gates in section 0 product by product by hand and state in the report that you did.
+
 
 - [ ] About 50 products, 4 categories, 10–15 each (or fewer with the reason written down), no duplicates, only the best candidates.
 - [ ] Every product has `gmc_risk` (with reasons) and `rank_in_category`, so the next agent can pick the 20–25 lowest-risk products.
@@ -242,7 +272,7 @@ For each product, from the playbook (§8–§14): `bundle_ideas`, `seo` (primary
 - [ ] Every product has a GMC audit status; required fields filled or listed as missing.
 - [ ] Variants share one `item_group_id`; each variant has its own SKU, price and image.
 - [ ] Titles ≤150, descriptions ≤5,000, plain text, correct language.
-- [ ] Every product was cross-checked against competitors: it has a working source URL and at least 3 competitor prices from the target country, or 2 with `pricing_confidence` = `medium`.
+- [ ] Every product was cross-checked against competitors: it has a working source URL and at least 3 competitor prices from the target country, (gate G2).
 - [ ] Every retail price sits inside the market range (or the reason it doesn't is written down).
 - [ ] Nothing invented (GTINs, specs, reviews, order counts, supplier prices, shipping).
 - [ ] Every filled value has an `evidence` entry (source + confidence); no `low`-confidence value fills a field.
@@ -262,13 +292,16 @@ Produce (exact columns: `references/export-formats.md`):
 3. `woocommerce-products.csv` — if `output` is `woocommerce` or `both`
 4. `profit-margin.csv` — one row per product: costs, market low/median/high, retail price, profit per sale, margin %, markup
 5. `omitted-fields.csv` — one row per optional field left empty (SKU, field, reason); a record, not a to-do list
-6. `research-report.md`
+6. `rejected-products.csv` — products that failed a gate (should be empty in a finished run)
+7. `research-report.md`
 
 If you can run Python:
 
 ```bash
 python3 scripts/export.py products.json --out ./output --format both
 ```
+
+The exporter checks every product against the gates first. Invalid products are left out of the CSVs and listed in `rejected-products.csv`; a run that fails the time floor exports nothing.
 
 Otherwise build the CSVs by hand from `references/export-formats.md` and `templates/`.
 
@@ -280,7 +313,7 @@ Otherwise build the CSVs by hand from `references/export-formats.md` and `templa
 5. Launch plan: the hero products (2–4 per category) to launch first, one reason each; bundle ideas; seasonal timing.
 6. Handover notes for the next agent: store-level items it fills (brand if not given, product URL), images that need cleaning, compliance notes (e.g. GPSR for EU, UKCA for UK), and the store-level Merchant Center checks (`references/gmc-attributes.md` §10).
 7. **Data completeness:** products delivered per category, products replaced and why, variants dropped for missing images or data, and the most common omitted fields.
-8. **Research depth:** roughly how long the run took, how many candidates were looked at, how many were dropped at each pass and why (branded, defects, no margin, no demand).
+8. **Research depth:** `run.started_at` to `run.finished_at`, the validator result, how many candidates were looked at, how many were dropped at each pass and why (branded, defects, no margin, no demand).
 9. Sources used.
 
 ---

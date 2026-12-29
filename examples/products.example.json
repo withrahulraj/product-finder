@@ -1,5 +1,5 @@
 {
-  "_comment": "Example only. All products, suppliers, URLs and prices below are made up to show the format. A real run has about 50 products across 4 categories. Every filled value needs an evidence entry; resolve missing data yourself, leave unverifiable optional fields empty and list them in omitted_fields (see references/data-verification.md).",
+  "_comment": "Example only. All products, suppliers, URLs and prices below are made up to show the format. A real run has about 50 products across 4 categories. Every filled value needs an evidence entry; resolve missing data yourself, leave unverifiable optional fields empty and list them in omitted_fields (see references/data-verification.md). Every product must pass scripts/validate.py: real URLs for demand, competitors, suppliers and every research_log entry, with the time each page was read.",
   "run": {
     "niche": "minimalist women's loungewear and home lighting (example)",
     "target_country": "GB",
@@ -10,7 +10,9 @@
     "exchange_rate": "1 USD = 0.79 GBP (checked 2026-12-29)",
     "created_on": "2026-12-29",
     "vat_rate_pct": 20,
-    "payment_fee_pct": 3
+    "payment_fee_pct": 3,
+    "started_at": "2026-12-29T09:00:00+00:00",
+    "finished_at": "2026-12-29T13:40:00+00:00"
   },
   "categories": [
     {
@@ -380,74 +382,74 @@
           "source": "Amazon UK",
           "url": "https://example.com/amazon-uk/linen-shirt",
           "found": "Similar unbranded shirts in top 100 Women's Shirts, 1,200 reviews, 4.3★",
-          "checked_on": "2026-12-29"
+          "checked_at": "2026-12-29T09:20:00+00:00"
         },
         {
           "step": "search",
           "source": "Google autocomplete + Shopping (GB)",
           "url": "https://example.com/search/linen-shirt",
           "found": "'womens linen shirt', 'oversized linen shirt' autocomplete; 40+ Shopping sellers",
-          "checked_on": "2026-12-29"
+          "checked_at": "2026-12-29T09:23:00+00:00"
         },
         {
           "step": "trend",
           "source": "Google Trends (GB)",
           "url": "https://example.com/trends/linen-shirt",
           "found": "Evergreen with Apr–Aug peak, 5-year rising",
-          "checked_on": "2026-12-29"
+          "checked_at": "2026-12-29T09:26:00+00:00"
         },
         {
           "step": "supplier",
           "source": "AliExpress",
           "url": "https://example.com/supplier/item/123",
           "found": "$8.20 + $3.70 to GB, 8-12 days, 3.1k orders, store 5 yrs, 96.8% positive, spec table 55% linen",
-          "checked_on": "2026-12-29"
+          "checked_at": "2026-12-29T09:29:00+00:00"
         },
         {
           "step": "supplier-2",
           "source": "AliExpress",
           "url": "https://example.com/supplier/item/456",
           "found": "$7.60, same blend stated, 15-20 days, fewer reviews",
-          "checked_on": "2026-12-29"
+          "checked_at": "2026-12-29T09:32:00+00:00"
         },
         {
           "step": "competitor",
           "source": "Google Shopping UK",
           "url": "https://example.com/shopping/linen-shirt",
           "found": "£32.00 high-street listing; 40+ sellers on main keyword",
-          "checked_on": "2026-12-29"
+          "checked_at": "2026-12-29T09:35:00+00:00"
         },
         {
           "step": "competitor",
           "source": "Competitor Shopify store",
           "url": "https://example.com/store/linen-shirt",
           "found": "£34.95, 4.8★ (85), only 2 colours",
-          "checked_on": "2026-12-29"
+          "checked_at": "2026-12-29T09:38:00+00:00"
         },
         {
           "step": "reviews",
           "source": "Amazon UK",
           "url": "https://example.com/amazon-uk/linen-shirt",
           "found": "Read 12 low-star, 15 high-star: runs large, thin on cheap versions; soft, breathable",
-          "checked_on": "2026-12-29"
+          "checked_at": "2026-12-29T09:41:00+00:00"
         },
         {
           "step": "price-floor",
           "source": "Temu UK",
           "url": "https://example.com/temu/linen-shirt",
           "found": "£14.99 for a thinner polyester-linen mix",
-          "checked_on": "2026-12-29"
+          "checked_at": "2026-12-29T09:44:00+00:00"
         },
         {
           "step": "re-check",
           "source": "AliExpress",
           "url": "https://example.com/supplier/item/123",
           "found": "Price and stock unchanged at final check",
-          "checked_on": "2026-12-29"
+          "checked_at": "2026-12-29T09:47:00+00:00"
         }
       ],
       "publish_ready": true,
-      "pricing_confidence": "high",
+      "pricing_confidence": "medium",
       "single_source_fields": [
         "product_weight"
       ],
@@ -458,7 +460,51 @@
         "Plain non-regulated category",
         "Clean supplier images per colour"
       ],
-      "rank_in_category": 1
+      "rank_in_category": 1,
+      "demand_evidence": [
+        {
+          "signal": "Amazon UK bestseller rank and reviews",
+          "value": "Similar unbranded shirts in top 100 Women's Shirts; 1,200 reviews, 4.3★, newest review this week",
+          "url": "https://example.com/amazon-uk/linen-shirt",
+          "checked_at": "2026-12-29T09:20:00+00:00"
+        },
+        {
+          "signal": "Google search demand (GB)",
+          "value": "'womens linen shirt' and 'oversized linen shirt' autocomplete; Trends evergreen with Apr–Aug peak",
+          "url": "https://example.com/trends/linen-shirt",
+          "checked_at": "2026-12-29T09:26:00+00:00"
+        },
+        {
+          "signal": "Supplier orders",
+          "value": "3.1k orders, 4.6★",
+          "url": "https://example.com/supplier/item/123",
+          "checked_at": "2026-12-29T09:29:00+00:00"
+        }
+      ],
+      "supplier_listings": [
+        {
+          "source": "AliExpress",
+          "url": "https://example.com/supplier/item/123",
+          "price": 8.2,
+          "currency": "USD",
+          "shipping_cost": 3.7,
+          "delivery_days": "8-12",
+          "ships_from": "CN",
+          "rating": "4.6★, 96.8% positive",
+          "chosen": true
+        },
+        {
+          "source": "AliExpress",
+          "url": "https://example.com/supplier/item/456",
+          "price": 7.6,
+          "currency": "USD",
+          "shipping_cost": 4.1,
+          "delivery_days": "15-20",
+          "ships_from": "CN",
+          "rating": "4.4★",
+          "chosen": false
+        }
+      ]
     },
     {
       "sku": "PF-LMP-001",
@@ -758,74 +804,74 @@
           "source": "Amazon UK",
           "url": "https://example.com/amazon-uk/mushroom-lamp",
           "found": "640 reviews, 4.5★, recent reviews this month",
-          "checked_on": "2026-12-29"
+          "checked_at": "2026-12-29T10:05:00+00:00"
         },
         {
           "step": "search",
           "source": "Google autocomplete + Trends (GB)",
           "url": "https://example.com/trends/mushroom-lamp",
           "found": "'mushroom lamp', 'mushroom table lamp', 'glass mushroom lamp' autocomplete; stable 12-month interest",
-          "checked_on": "2026-12-29"
+          "checked_at": "2026-12-29T10:08:00+00:00"
         },
         {
           "step": "demand",
           "source": "Meta Ad Library",
           "url": "https://example.com/ads/mushroom-lamp",
           "found": "3 UK stores running ads 40+ days",
-          "checked_on": "2026-12-29"
+          "checked_at": "2026-12-29T10:11:00+00:00"
         },
         {
           "step": "supplier",
           "source": "CJdropshipping",
           "url": "https://example.com/supplier/product/789",
           "found": "$14.50, UK warehouse 3-6 days, spec table, private label offered",
-          "checked_on": "2026-12-29"
+          "checked_at": "2026-12-29T10:14:00+00:00"
         },
         {
           "step": "supplier-2",
           "source": "AliExpress",
           "url": "https://example.com/supplier/item/790",
           "found": "$12.90, ships from CN 10-15 days, plastic shade on cheaper option",
-          "checked_on": "2026-12-29"
+          "checked_at": "2026-12-29T10:17:00+00:00"
         },
         {
           "step": "compliance",
           "source": "CJdropshipping",
           "url": "https://example.com/supplier/product/789/certificates",
           "found": "CE and UKCA declarations of conformity for this model",
-          "checked_on": "2026-12-29"
+          "checked_at": "2026-12-29T10:20:00+00:00"
         },
         {
           "step": "competitor",
           "source": "Google Shopping UK",
           "url": "https://example.com/shopping/mushroom-lamp",
           "found": "£45.00 homeware retailer, 4.4★ (95)",
-          "checked_on": "2026-12-29"
+          "checked_at": "2026-12-29T10:23:00+00:00"
         },
         {
           "step": "competitor",
           "source": "Competitor Shopify store",
           "url": "https://example.com/store/mushroom-lamp",
           "found": "£49.00, ships from abroad 10+ days",
-          "checked_on": "2026-12-29"
+          "checked_at": "2026-12-29T10:26:00+00:00"
         },
         {
           "step": "reviews",
           "source": "Amazon UK",
           "url": "https://example.com/amazon-uk/mushroom-lamp",
           "found": "Read 10 low-star, 12 high-star: breakage in transit, short cable; warm light, looks expensive",
-          "checked_on": "2026-12-29"
+          "checked_at": "2026-12-29T10:29:00+00:00"
         },
         {
           "step": "re-check",
           "source": "CJdropshipping",
           "url": "https://example.com/supplier/product/789",
           "found": "Price, UK stock and certificate page unchanged at final check",
-          "checked_on": "2026-12-29"
+          "checked_at": "2026-12-29T10:32:00+00:00"
         }
       ],
       "publish_ready": true,
-      "pricing_confidence": "high",
+      "pricing_confidence": "medium",
       "single_source_fields": [
         "plug"
       ],
@@ -843,7 +889,51 @@
         "Plug type from one source only",
         "One optional detail omitted"
       ],
-      "rank_in_category": 1
+      "rank_in_category": 1,
+      "demand_evidence": [
+        {
+          "signal": "Amazon UK reviews",
+          "value": "640 reviews, 4.5★, recent reviews this month",
+          "url": "https://example.com/amazon-uk/mushroom-lamp",
+          "checked_at": "2026-12-29T10:05:00+00:00"
+        },
+        {
+          "signal": "Meta Ad Library",
+          "value": "3 UK stores running ads 40+ days",
+          "url": "https://example.com/ads/mushroom-lamp",
+          "checked_at": "2026-12-29T10:11:00+00:00"
+        },
+        {
+          "signal": "Google search demand (GB)",
+          "value": "'mushroom lamp', 'mushroom table lamp' autocomplete; stable 12-month interest",
+          "url": "https://example.com/trends/mushroom-lamp",
+          "checked_at": "2026-12-29T10:08:00+00:00"
+        }
+      ],
+      "supplier_listings": [
+        {
+          "source": "CJdropshipping",
+          "url": "https://example.com/supplier/product/789",
+          "price": 14.5,
+          "currency": "USD",
+          "shipping_cost": 4.5,
+          "delivery_days": "3-6",
+          "ships_from": "GB",
+          "rating": "UK warehouse, private label offered",
+          "chosen": true
+        },
+        {
+          "source": "AliExpress",
+          "url": "https://example.com/supplier/item/790",
+          "price": 12.9,
+          "currency": "USD",
+          "shipping_cost": 3.2,
+          "delivery_days": "10-15",
+          "ships_from": "CN",
+          "rating": "4.3★",
+          "chosen": false
+        }
+      ]
     }
   ]
 }

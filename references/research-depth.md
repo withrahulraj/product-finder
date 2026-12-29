@@ -80,14 +80,15 @@ Every product carries a `research_log`: a short list of the pages you actually o
 
 ```json
 "research_log": [
-  {"step": "demand", "source": "Amazon UK", "url": "https://...", "found": "BSR #412 in Table Lamps, 1,840 reviews, 4.4★", "checked_on": "2026-12-29"},
-  {"step": "supplier", "source": "CJdropshipping", "url": "https://...", "found": "$14.50, UK warehouse, 3–6 days, spec table lists E14, 25 W", "checked_on": "2026-12-29"},
-  {"step": "supplier-2", "source": "AliExpress", "url": "https://...", "found": "$12.90, ships from CN, 10–15 days, no spec table", "checked_on": "2026-12-29"}
+  {"step": "demand", "source": "Amazon UK", "url": "https://...", "found": "BSR #412 in Table Lamps, 1,840 reviews, 4.4★", "checked_at": "2026-12-29T10:05:00+00:00"},
+  {"step": "supplier", "source": "CJdropshipping", "url": "https://...", "found": "$14.50, UK warehouse, 3–6 days, spec table lists E14, 25 W", "checked_at": "2026-12-29T10:11:00+00:00"},
+  {"step": "supplier-2", "source": "AliExpress", "url": "https://...", "found": "$12.90, ships from CN, 10–15 days, no spec table", "checked_at": "2026-12-29T10:16:00+00:00"}
 ]
 ```
 
 - Only list pages you really opened in this run. Never list a page you didn't read.
-- Aim for **8+ entries per product** (more for heroes). Fewer than 5 means the product was not researched deeply enough.
+- **At least 8 entries per product with 6+ different URLs** (more for heroes), each with `checked_at` (date and time). Fewer fails gate G4 in `scripts/validate.py`, and so do entries all read within 2 minutes.
+- Also fill `demand_evidence` (2+ signals) and `supplier_listings` (2+ listings, one `chosen`) with the URLs behind them: gates G1 and G3.
 
 ---
 

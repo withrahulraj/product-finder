@@ -2,7 +2,7 @@
 
 An agent skill that turns any AI agent into a **master e-commerce product researcher**.
 
-Give it a **niche** and a **target country**. It takes its time (at least 1–2 hours of real analysis per 20 products) and builds a **candidate pool of about 50 strictly non-branded, rebrandable products across 4 categories**, keeping only the best: strongest Google search demand and SEO potential, complete verifiable data. It cross-checks each one against competitors in that country, audits every product against **Google Merchant Center** requirements for its category, prices it from the real market, and hands back **publish-ready Shopify and WooCommerce CSVs** plus a separate **profit-margin sheet**. The next agent in the pipeline ([Product-seo-optimise-](https://github.com/withrahulraj/Product-seo-optimise-)) picks the 20–25 lowest-risk products for Google Merchant Center, optimises them and publishes them.
+Give it a **niche** and a **target country**. It takes its time (at least 1–2 hours of real analysis per 20 products) and builds a **candidate pool of about 50 strictly non-branded, rebrandable products across 4 categories**, keeping only the best: strongest Google search demand and SEO potential, complete verifiable data. It cross-checks each one against competitors in that country, audits every product against **Google Merchant Center** requirements for its category, prices it from the real market, proves every product with the URLs it actually read (products without proof are rejected by a built-in validator), and hands back **publish-ready Shopify and WooCommerce CSVs** plus a separate **profit-margin sheet**. The next agent in the pipeline ([Product-seo-optimise-](https://github.com/withrahulraj/Product-seo-optimise-)) picks the 20–25 lowest-risk products for Google Merchant Center, optimises them and publishes them.
 
 It runs on its own and never guesses: every value it fills has a source and a confidence level. Missing data it resolves itself (more suppliers, factory listings, spec images, reviews). An optional field it still can't verify is left empty without blocking the product; a product missing required data, supply or pricing is replaced by a better candidate. Every product gets a GMC risk level and a rank.
 
@@ -65,7 +65,8 @@ product-finder/
 │   ├── profit-margin.csv          # Example margin sheet
 │   └── omitted-fields.csv         # Example omitted-fields record
 └── scripts/
-    └── export.py                  # products.json → all four CSVs (Python 3, no dependencies)
+    ├── validate.py                # Hard research gates: rejects products without real evidence
+    └── export.py                  # products.json → CSVs, after the same gate checks (Python 3, no dependencies)
 ```
 
 ## Running the exporter yourself
@@ -73,6 +74,8 @@ product-finder/
 ```bash
 python3 scripts/export.py products.json --out ./output --format both
 ```
+
+The exporter first checks every product against the hard research gates (real URLs for 2+ demand signals, 3+ competitors, 2+ suppliers, 8+ pages read, a research-time floor of 1 hour per 20 products). Products without proof are rejected and listed in `rejected-products.csv`; you can run the same check on its own with `python3 scripts/validate.py products.json`.
 
 Options: `--format shopify|woocommerce|both`, `--display-weight-unit kg` (Shopify), `--weight-unit kg|g|lbs|oz` and `--dim-unit cm|mm|m|in|yd` (must match your WooCommerce settings). VAT and payment-fee rates for the margin sheet come from `run.vat_rate_pct` and `run.payment_fee_pct` in `products.json`.
 
@@ -94,4 +97,4 @@ The pipeline publishes on its own, so these are store settings to get right once
 
 ### বাংলায় সংক্ষেপে
 
-এজেন্টকে বলুন: "এই রিপোর `SKILL.md` পড়ো। আমার নিশ: ___, টার্গেট কান্ট্রি: ___"। এজেন্ট নিজে নিজে পুরো কাজ করবে, মাঝে কিছু জিজ্ঞেস করবে না। ৪টা ক্যাটাগরিতে প্রায় ৫০টা নন-ব্র্যান্ডেড প্রোডাক্টের একটা পুল বানাবে, শুধু সেরাগুলো নিয়ে: গুগলে সার্চ ডিমান্ড আর SEO সম্ভাবনা সবচেয়ে ভালো, আর সব তথ্য যাচাই করে পাওয়া যায় এমন প্রোডাক্ট। প্রতি ২০টা প্রোডাক্টের জন্য অন্তত ১–২ ঘণ্টা সময় নিয়ে প্রতিটা আলাদা করে ডিপ অ্যানালাইসিস আর কম্পিটিটরের দামের সাথে ক্রস-চেক করবে। সব প্রোডাক্ট অবশ্যই নন-ব্র্যান্ডেড হবে। কোনো তথ্য বানিয়ে বসাবে না: মিসিং তথ্য নিজে খুঁজে বের করবে, তারপরও কোনো অপশনাল ঘর নিশ্চিত না হলে শুধু সেই ঘরটা খালি রাখবে, প্রোডাক্ট আটকাবে না। দরকারি তথ্য, সাপ্লাই বা দাম নিশ্চিত না হলে প্রোডাক্টটা বাদ দিয়ে ভালো আরেকটা নেবে। প্রতিটা প্রোডাক্টে GMC ঝুঁকি (low/medium/high) আর র‍্যাঙ্ক থাকবে, যাতে পরের এজেন্ট (Product-seo-optimise-) সবচেয়ে কম ঝুঁকির ২০–২৫টা বেছে পাবলিশ করতে পারে। প্রতিবার নতুন করে কাজ শুরু করবে, আগের রানের কিছু মনে রাখবে না।
+এজেন্টকে বলুন: "এই রিপোর `SKILL.md` পড়ো। আমার নিশ: ___, টার্গেট কান্ট্রি: ___"। এজেন্ট নিজে নিজে পুরো কাজ করবে, মাঝে কিছু জিজ্ঞেস করবে না। ৪টা ক্যাটাগরিতে প্রায় ৫০টা নন-ব্র্যান্ডেড প্রোডাক্টের একটা পুল বানাবে, শুধু সেরাগুলো নিয়ে: গুগলে সার্চ ডিমান্ড আর SEO সম্ভাবনা সবচেয়ে ভালো, আর সব তথ্য যাচাই করে পাওয়া যায় এমন প্রোডাক্ট। প্রতি ২০টা প্রোডাক্টের জন্য অন্তত ১–২ ঘণ্টা সময় নিয়ে (কয়েক মিনিটে শেষ হলে ভ্যালিডেটর পুরো রান বাতিল করে দেয়), মনগড়া নয়, আসলে পেজ খুলে পড়ে, প্রতিটা আলাদা করে ডিপ অ্যানালাইসিস আর কম্পিটিটরের দামের সাথে ক্রস-চেক করবে। প্রতিটা প্রোডাক্টে লিংকসহ প্রমাণ লাগবে: অন্তত ২টা ডিমান্ড সিগন্যাল, ৩টা কম্পিটিটর, ২টা সাপ্লায়ার আর ৮টা পড়া পেজ; না থাকলে প্রোডাক্ট বাতিল। সব প্রোডাক্ট অবশ্যই নন-ব্র্যান্ডেড হবে। কোনো তথ্য বানিয়ে বসাবে না: মিসিং তথ্য নিজে খুঁজে বের করবে, তারপরও কোনো অপশনাল ঘর নিশ্চিত না হলে শুধু সেই ঘরটা খালি রাখবে, প্রোডাক্ট আটকাবে না। দরকারি তথ্য, সাপ্লাই বা দাম নিশ্চিত না হলে প্রোডাক্টটা বাদ দিয়ে ভালো আরেকটা নেবে। প্রতিটা প্রোডাক্টে GMC ঝুঁকি (low/medium/high) আর র‍্যাঙ্ক থাকবে, যাতে পরের এজেন্ট (Product-seo-optimise-) সবচেয়ে কম ঝুঁকির ২০–২৫টা বেছে পাবলিশ করতে পারে। প্রতিবার নতুন করে কাজ শুরু করবে, আগের রানের কিছু মনে রাখবে না।

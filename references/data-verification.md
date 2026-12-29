@@ -18,6 +18,8 @@ For every field you fill (specs, GMC attributes, variant options and images, sup
 | `source_type` | `supplier_page`, `supplier_spec_sheet`, `second_supplier`, `competitor_listing`, `marketplace`, `official_doc`, `customer_reviews`, `customer_photos`, `calculated` |
 | `confidence` | `high` or `medium` (see §2) |
 | `checked_on` | Date you saw it (YYYY-MM-DD) |
+
+The `source` must be a page you opened and read in this run. Never a URL you remember, guess or build; a made-up URL counts as invented data.
 | `note` | Optional: conversion done, conflicts found and how settled |
 
 ```json
@@ -77,7 +79,7 @@ After §3, decide by what kind of data it is:
 | An **optional or recommended** field (e.g. weight, pattern, extra product_detail specs, lumens) | Leave **that field empty** and list it in `omitted_fields` with the reason. The product stays **publish-ready**. |
 | A **GMC-required field for that category and country** (e.g. colour, size, gender, age group for apparel in GB/US; an energy label where the law needs one) | The product can't be published honestly without it. **Replace the product** with the next-best candidate from your shortlist whose data is complete. |
 | **Supply** (no supplier page shows price, shipping to the country, delivery time and stock) | Replace the product. A product nobody can ship can't be published. |
-| **Competitor pricing** | Need 3+ prices from the target country. With exactly 2 after real effort, price within them and set `pricing_confidence` = `medium`. With fewer than 2, replace the product. |
+| **Competitor pricing** | Need 3+ prices from the target country, each with URL (gate G2). With fewer, keep searching or replace the product. |
 | A **compliance document** the law needs to sell it there (e.g. UKCA/CE for mains electrical goods, EN 71 for toys) that the supplier doesn't show | Replace the product. Don't publish something that may be illegal to sell. |
 | A **Google product category ID** | Look it up in Google's taxonomy file; it is always findable. If the file can't be reached, give the path and leave the ID empty (GMC accepts the path). |
 
@@ -99,9 +101,9 @@ Every product carries:
 "single_source_fields": ["plug"]
 ```
 
-- `publish_ready` is `true` only when every GMC-required field is filled with evidence, supply is confirmed and pricing has at least 2 competitor prices. Every product you deliver must be `true`.
+- `publish_ready` is `true` only when every GMC-required field is filled with evidence, supply is confirmed (2+ supplier listings) and pricing has at least 3 competitor prices, and the product passes every gate in SKILL.md section 0. Every product you deliver must be `true`.
 - `omitted_fields` lists optional fields left empty and why. The `unverified_lead` is a note only: it is **never** written into any field or CSV.
-- `pricing_confidence`: `high` with 3+ competitor prices, `medium` with 2.
+- `pricing_confidence`: `high` with 5+ competitor prices, `medium` with 3–4.
 - `single_source_fields`: fields filled at `medium` confidence, for transparency.
 - Store-level items (store brand if not given, product URL after upload) are filled by the next agent from the store. They are not gaps: list them in `gmc_audit.handled_downstream`.
 

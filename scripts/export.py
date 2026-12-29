@@ -11,6 +11,11 @@ Usage:
     python3 scripts/export.py products.json --out ./output --format both
     python3 scripts/export.py products.json --format woocommerce --weight-unit lbs --dim-unit in
 
+Before anything is written, every product is checked against the hard research gates
+(scripts/validate.py). Invalid products are left out of every CSV and listed in
+rejected-products.csv. If the run as a whole fails (e.g. finished faster than the
+research-time floor), nothing is exported.
+
 Only the Python standard library is used. See references/export-formats.md for column rules.
 """
 import argparse
@@ -19,6 +24,9 @@ import json
 import os
 import re
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from validate import run_checks  # noqa: E402
 
 SHOPIFY_COLUMNS = [
     "Title", "URL handle", "Description", "Vendor", "Product category", "Type", "Tags",
@@ -360,6 +368,8 @@ def main():
                     help="WooCommerce store weight unit")
     ap.add_argument("--dim-unit", choices=sorted(LEN_TO_CM), default="cm",
                     help="WooCommerce store dimension unit")
+    ap.add_argument("--example", action="store_true",
+                    help="allow example.com URLs (only for the files in examples/ and templates/)")
     args = ap.parse_args()
 
     with open(args.products_json, encoding="utf-8") as f:
@@ -369,7 +379,27 @@ def main():
         RUN.update(data.get("run") or {})
     if not products:
         sys.exit("No products found in %s" % args.products_json)
+
+    results, run_fails = run_checks(data, allow_example=args.example)
+    if run_fails:
+        for x in run_fails:
+            print("FAIL " + x)
+        sys.exit("Export stopped: the run failed the research gates. Nothing was written.")
+    rejected = [(p, f) for p, f in results if f]
+    products = [p for p, f in results if not f]
     os.makedirs(args.out, exist_ok=True)
+    path = os.path.join(args.out, "rejected-products.csv")
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["SKU", "Title", "Category", "Failed gate"])
+        for p, fails in rejected:
+            for x in fails:
+                w.writerow([p.get("sku", ""), p.get("title", ""), p.get("category", ""), x])
+    if rejected:
+        print("REJECTED %d products that failed the research gates (left out of every CSV, see %s): %s"
+              % (len(rejected), path, ", ".join(p.get("sku", "?") for p, _ in rejected)))
+    if not products:
+        sys.exit("Export stopped: no product passed the research gates.")
 
     if args.format in ("shopify", "both"):
         rows = [r for p in products for r in shopify_rows(p, args.display_weight_unit)]

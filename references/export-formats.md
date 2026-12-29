@@ -156,7 +156,7 @@ One row per product, so the owner sees every product's numbers at a glance. Amou
 | `Rank in category` | The product's rank within its category in the candidate pool |
 | `GMC risk` | `low`, `medium` or `high`; the next agent picks the 20–25 lowest-risk products |
 | `Publish ready` | `yes` for every delivered product |
-| `Pricing confidence` | `high` (3+ competitor prices) or `medium` (2) |
+| `Pricing confidence` | `high` (5+ competitor prices) or `medium` (3–4) |
 | `Omitted fields` | Optional fields left empty because they couldn't be verified, separated by `; ` |
 
 Ad spend, returns and platform subscription fees are **not** included; say so in the report. The margin is never estimated: every delivered product has a confirmed landed cost and market price.
@@ -177,3 +177,9 @@ One row per optional field that was left empty because it couldn't be verified a
 | `Lead source` | Where that note was seen |
 
 Omitted fields are simply empty in the Shopify and WooCommerce CSVs.
+
+---
+
+## 5. Rejected products (`rejected-products.csv`)
+
+Before writing anything, `scripts/export.py` checks every product against the hard gates (SKILL.md section 0, `scripts/validate.py`). A product that fails is left out of every CSV and listed here, one row per failed gate: `SKU`, `Title`, `Category`, `Failed gate`. In a finished run this file has only its header. If the run fails the research-time floor, nothing is exported at all.
