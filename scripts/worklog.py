@@ -337,25 +337,22 @@ def item_minutes(wins):
 
 
 # ---------------------------------------------------------------- verify
-def verify(path, profile=None, items=None, now=None):
-    """Return (errors, info). errors is a list of strings; empty = journal is sound and complete."""
-    profile = profile or load_profile()
+def verify_chain(path, now=None):
+    """Check that the journal is intact: valid JSON, consecutive seq, unbroken hash chain, time only moves forward.
+    Return (errors, entries)."""
     entries = read_journal(path)
-    errs = []
     if not entries:
-        return ["JOURNAL: %s is missing or empty. Record the run with scripts/worklog.py." % path], {}
-    prev = GENESIS
-    last = None
+        return ["JOURNAL: %s is missing or empty. Record the run with the skill's logging script." % path], []
+    errs, prev, last = [], GENESIS, None
     now = now or datetime.now(timezone.utc)
     for i, e in enumerate(entries):
         if "_bad_line" in e:
-            errs.append("JOURNAL: line %d is not valid JSON (the journal was edited)" % e["_bad_line"])
-            return errs, {}
+            return errs + ["JOURNAL: line %d is not valid JSON (the journal was edited)" % e["_bad_line"]], []
         if e.get("seq") != i:
             errs.append("JOURNAL: entry %d has seq %s (lines removed or re-ordered)" % (i, e.get("seq")))
         if e.get("prev") != prev or entry_hash(prev, e) != e.get("hash"):
-            errs.append("JOURNAL: hash chain broken at entry %d (%s) - the journal was edited by hand" % (i, e.get("kind")))
-            return errs, {}
+            return errs + ["JOURNAL: hash chain broken at entry %d (%s) - the journal was edited by hand"
+                           % (i, e.get("kind"))], []
         t = parse_time(e.get("at"))
         if t is None:
             errs.append("JOURNAL: entry %d has no valid time" % i)
@@ -368,6 +365,15 @@ def verify(path, profile=None, items=None, now=None):
         prev = e["hash"]
     if entries[0].get("kind") != "start":
         errs.append("JOURNAL: the first entry must be 'start'")
+    return errs, entries
+
+
+def verify(path, profile=None, items=None, now=None):
+    """Return (errors, info). errors is a list of strings; empty = journal is sound and complete."""
+    profile = profile or load_profile()
+    errs, entries = verify_chain(path, now)
+    if not entries:
+        return errs, {}
     if profile.get("skill") and entries[0].get("skill") not in (None, profile.get("skill")):
         errs.append("JOURNAL: journal belongs to skill %s, not %s" % (entries[0].get("skill"), profile.get("skill")))
 
