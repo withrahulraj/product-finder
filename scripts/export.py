@@ -368,8 +368,9 @@ def main():
                     help="WooCommerce store weight unit")
     ap.add_argument("--dim-unit", choices=sorted(LEN_TO_CM), default="cm",
                     help="WooCommerce store dimension unit")
+    ap.add_argument("--journal", help="worklog.jsonl of the run (default: next to products.json)")
     ap.add_argument("--example", action="store_true",
-                    help="allow example.com URLs (only for the files in examples/ and templates/)")
+                    help="only for the files in examples/: skips the journal gates; refused for any other file")
     args = ap.parse_args()
 
     with open(args.products_json, encoding="utf-8") as f:
@@ -380,7 +381,8 @@ def main():
     if not products:
         sys.exit("No products found in %s" % args.products_json)
 
-    results, run_fails = run_checks(data, allow_example=args.example)
+    results, run_fails = run_checks(data, allow_example=args.example, journal=args.journal,
+                                    products_path=args.products_json)
     if run_fails:
         for x in run_fails:
             print("FAIL " + x)

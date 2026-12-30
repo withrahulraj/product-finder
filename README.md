@@ -56,7 +56,8 @@ product-finder/
 │   ├── expert-playbook.md         # How an expert judges products
 │   ├── gmc-attributes.md          # Google Merchant Center spec, category matrix, country table
 │   ├── sourcing.md                # 30+ sources and what to record from each
-│   └── export-formats.md          # Shopify, WooCommerce, margin and omitted-fields columns
+│   ├── export-formats.md          # Shopify, WooCommerce, margin and omitted-fields columns
+│   └── free-resources.md          # Free expert sources and methods (search demand, ads, reviews, trademarks, recalls)
 ├── examples/
 │   └── products.example.json      # Record format (example data)
 ├── templates/
@@ -64,9 +65,13 @@ product-finder/
 │   ├── woocommerce-products.csv   # Example WooCommerce import file
 │   ├── profit-margin.csv          # Example margin sheet
 │   └── omitted-fields.csv         # Example omitted-fields record
-└── scripts/
-    ├── validate.py                # Hard research gates: rejects products without real evidence
-    └── export.py                  # products.json → CSVs, after the same gate checks (Python 3, no dependencies)
+├── scripts/
+│   ├── worklog.py                 # Tamper-evident work journal: real timestamps, phase and product time floors, page snapshots
+│   ├── worklog_profile.json       # This skill's phases and floors
+│   ├── validate.py                # Hard research gates: checks products.json against the journal and the saved pages
+│   └── export.py                  # products.json → CSVs, after the same gate checks (Python 3, no dependencies)
+└── tests/
+    └── run_test.py                # Offline self-test: an honest run passes, edited / rushed / invented runs fail
 ```
 
 ## Running the exporter yourself
@@ -75,7 +80,9 @@ product-finder/
 python3 scripts/export.py products.json --out ./output --format both
 ```
 
-The exporter first checks every product against the hard research gates (real URLs for 2+ demand signals, 3+ competitors, 2+ suppliers, 8+ pages read, a research-time floor of 1 hour per 20 products). Products without proof are rejected and listed in `rejected-products.csv`; you can run the same check on its own with `python3 scripts/validate.py products.json`.
+The exporter first checks every product against the hard research gates (SKILL.md section 0): 3+ demand signals including Google search, 3+ competitor product pages on 3 websites, 2+ suppliers, 10+ pages read, an exact quote for every value, a trademark search, and every page matched to the run's work journal (`worklog.jsonl`, written by `scripts/worklog.py` while the agent works, with real timestamps chained by SHA-256 so it can't be typed afterwards or edited). The run must also meet its time floors: about 3 hours for a pool of 50. Products without proof are rejected and listed in `rejected-products.csv`; a run that fails a run-level gate exports nothing. Run the same check on its own with `python3 scripts/validate.py run/products.json`, and the self-test with `python3 tests/run_test.py`.
+
+What the gates can and can't do: they make a rushed or invented run fail loudly and make faking slow and deliberate. They can't prove a page said what the agent wrote unless the page was saved as a snapshot, which is why the key pages must be saved.
 
 Options: `--format shopify|woocommerce|both`, `--display-weight-unit kg` (Shopify), `--weight-unit kg|g|lbs|oz` and `--dim-unit cm|mm|m|in|yd` (must match your WooCommerce settings). VAT and payment-fee rates for the margin sheet come from `run.vat_rate_pct` and `run.payment_fee_pct` in `products.json`.
 

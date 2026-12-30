@@ -12,7 +12,8 @@
     "vat_rate_pct": 20,
     "payment_fee_pct": 3,
     "started_at": "2026-12-29T09:00:00+00:00",
-    "finished_at": "2026-12-29T13:40:00+00:00"
+    "finished_at": "2026-12-29T13:40:00+00:00",
+    "journal": "worklog.jsonl (scripts/worklog.py) - the example has none; a real run must"
   },
   "categories": [
     {
@@ -265,7 +266,15 @@
           "Sizes run large",
           "Thin fabric on cheapest listings",
           "Creases easily"
-        ]
+        ],
+        "reviews_read": {
+          "low_star": 12,
+          "high_star": 15,
+          "listings": [
+            "amazon competitor listing",
+            "supplier listing"
+          ]
+        }
       },
       "supplier_reliability": {
         "score": 4,
@@ -319,7 +328,12 @@
       },
       "compliance": {
         "non_branded_check": "pass",
-        "notes": ""
+        "notes": "",
+        "trademark_search": {
+          "url": "https://www.tmdn.org/tmview/",
+          "query": "Women's Linen Shirts",
+          "result": "No live trademark on the generic product name in GB/EU (example)"
+        }
       },
       "gmc_audit": {
         "status": "ready_after_upload",
@@ -337,7 +351,8 @@
           "source_type": "supplier_spec_sheet",
           "confidence": "high",
           "checked_on": "2026-12-29",
-          "note": "55/45 blend also stated by second supplier; customer photos show label"
+          "note": "55/45 blend also stated by second supplier; customer photos show label",
+          "quote": "Linen/Cotton"
         },
         "size": {
           "value": "S, M",
@@ -345,35 +360,40 @@
           "source_type": "supplier_page",
           "confidence": "high",
           "checked_on": "2026-12-29",
-          "note": "Converted from CN sizes with supplier's size chart"
+          "note": "Converted from CN sizes with supplier's size chart",
+          "quote": "S, M"
         },
         "product_weight": {
           "value": "220 g",
           "source": "https://example.com/supplier/item/123",
           "source_type": "supplier_page",
           "confidence": "medium",
-          "checked_on": "2026-12-29"
+          "checked_on": "2026-12-29",
+          "quote": "220 g"
         },
         "supplier_price": {
           "value": "8.20 USD",
           "source": "https://example.com/supplier/item/123",
           "source_type": "supplier_page",
           "confidence": "high",
-          "checked_on": "2026-12-29"
+          "checked_on": "2026-12-29",
+          "quote": "8.20 USD"
         },
         "shipping_cost": {
           "value": "3.70 USD to GB, 8-12 days",
           "source": "https://example.com/supplier/item/123",
           "source_type": "supplier_page",
           "confidence": "high",
-          "checked_on": "2026-12-29"
+          "checked_on": "2026-12-29",
+          "quote": "3.70 USD to GB, 8-12 days"
         },
         "landed_cost": {
           "value": "9.40 GBP",
           "source": "",
           "source_type": "calculated",
           "confidence": "high",
-          "checked_on": "2026-12-29"
+          "checked_on": "2026-12-29",
+          "note": "supplier price + shipping, converted at run.exchange_rate"
         }
       },
       "research_log": [
@@ -680,7 +700,15 @@
           "Plastic shade on cheap versions",
           "Short cable",
           "Glass arrived broken (poor packaging)"
-        ]
+        ],
+        "reviews_read": {
+          "low_star": 12,
+          "high_star": 15,
+          "listings": [
+            "amazon competitor listing",
+            "supplier listing"
+          ]
+        }
       },
       "supplier_reliability": {
         "score": 4,
@@ -732,7 +760,12 @@
       },
       "compliance": {
         "non_branded_check": "pass",
-        "notes": "Supplier shows CE and UKCA declarations; keep copies on file."
+        "notes": "Supplier shows CE and UKCA declarations; keep copies on file.",
+        "trademark_search": {
+          "url": "https://www.tmdn.org/tmview/",
+          "query": "Mushroom Table Lamps",
+          "result": "No live trademark on the generic product name in GB/EU (example)"
+        }
       },
       "gmc_audit": {
         "status": "ready_after_upload",
@@ -752,7 +785,8 @@
           "source_type": "supplier_spec_sheet",
           "confidence": "high",
           "checked_on": "2026-12-29",
-          "note": "Matches dimension diagram in photos"
+          "note": "Matches dimension diagram in photos",
+          "quote": "25 x 25 x 35 cm"
         },
         "material": {
           "value": "Glass/Metal",
@@ -760,42 +794,48 @@
           "source_type": "supplier_spec_sheet",
           "confidence": "high",
           "checked_on": "2026-12-29",
-          "note": "Opal glass confirmed in customer photos and by second supplier"
+          "note": "Opal glass confirmed in customer photos and by second supplier",
+          "quote": "Glass/Metal"
         },
         "socket_and_wattage": {
           "value": "E14, max 25 W",
           "source": "https://example.com/supplier/product/789",
           "source_type": "supplier_spec_sheet",
           "confidence": "high",
-          "checked_on": "2026-12-29"
+          "checked_on": "2026-12-29",
+          "quote": "E14, max 25 W"
         },
         "plug": {
           "value": "UK 3-pin",
           "source": "https://example.com/supplier/product/789",
           "source_type": "supplier_page",
           "confidence": "medium",
-          "checked_on": "2026-12-29"
+          "checked_on": "2026-12-29",
+          "quote": "UK 3-pin"
         },
         "supplier_price": {
           "value": "14.50 USD",
           "source": "https://example.com/supplier/product/789",
           "source_type": "supplier_page",
           "confidence": "high",
-          "checked_on": "2026-12-29"
+          "checked_on": "2026-12-29",
+          "quote": "14.50 USD"
         },
         "shipping_cost": {
           "value": "4.50 USD, UK warehouse, 3-6 days",
           "source": "https://example.com/supplier/product/789",
           "source_type": "supplier_page",
           "confidence": "high",
-          "checked_on": "2026-12-29"
+          "checked_on": "2026-12-29",
+          "quote": "4.50 USD, UK warehouse, 3-6 days"
         },
         "compliance_docs": {
           "value": "CE and UKCA declarations of conformity",
           "source": "https://example.com/supplier/product/789/certificates",
           "source_type": "official_doc",
           "confidence": "high",
-          "checked_on": "2026-12-29"
+          "checked_on": "2026-12-29",
+          "quote": "CE and UKCA declarations of conformity"
         }
       },
       "research_log": [

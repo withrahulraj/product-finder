@@ -1,0 +1,27 @@
+{
+  "skill": "product-finder",
+  "items_are": "products in the final pool (one work window per product in P3)",
+  "min_items": 1,
+  "run_floor_min": 120,
+  "run_floor_per_item_min": 3,
+  "phase_order": true,
+  "item_phase": "P3",
+  "item_floor_min": 2,
+  "item_min_pages": 8,
+  "item_min_snapshots": 3,
+  "phases": [
+    {"id": "P0", "name": "Setup: country context and live rules refresh", "floor_min": 10, "min_pages": 6, "min_domains": 3,
+     "required_hosts": ["support.google.com"],
+     "hint": "Open the live GMC product data spec, the Google taxonomy file, the country rules, today's exchange rate and the free resources in references/free-resources.md."},
+    {"id": "P1", "name": "Pass 1: wide sweep (demand first, then supply)", "floor_min": 30, "min_pages": 24, "min_domains": 8,
+     "hint": "At least 6 sources per category (3 demand + 3 supply); start from Google autocomplete, Trends and Shopping in the target country."},
+    {"id": "P2", "name": "Pass 2: quick filter (non-branded, red flags)", "floor_min": 10, "min_pages": 8,
+     "hint": "Open the supplier page of every borderline candidate; log why each dropped one was dropped (worklog.py note)."},
+    {"id": "P3", "name": "Pass 3: deep dive, one product at a time", "floor_min": 0, "floor_per_item_min": 2, "min_pages": 0, "min_pages_per_item": 8,
+     "hint": "item-start SKU, then every demand, competitor, review, supplier and spec page for that product, then item-end SKU. Snapshot the chosen supplier page and at least 2 competitor pages."},
+    {"id": "P4", "name": "Pass 4: verify and decide (re-open key pages)", "floor_min": 15, "min_pages": 0, "min_pages_per_item": 1,
+     "hint": "Re-open the chosen supplier page of every product (and the competitor pages behind its price) and log what you re-checked."},
+    {"id": "P5", "name": "Pass 5: sceptical review and validation", "floor_min": 10, "min_pages": 3,
+     "hint": "Click the sources a sceptical owner would click; fix, re-source or replace; then run validate.py."}
+  ]
+}

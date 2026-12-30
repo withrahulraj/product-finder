@@ -18,14 +18,18 @@ For every field you fill (specs, GMC attributes, variant options and images, sup
 | `source_type` | `supplier_page`, `supplier_spec_sheet`, `second_supplier`, `competitor_listing`, `marketplace`, `official_doc`, `customer_reviews`, `customer_photos`, `calculated` |
 | `confidence` | `high` or `medium` (see §2) |
 | `checked_on` | Date you saw it (YYYY-MM-DD) |
+| `quote` | **Required** (except `calculated`): the exact words or number as the page shows them, e.g. `"Shade material: opal glass"`, `"US $14.50"`. Short is fine; it must be copied, not paraphrased. |
+| `note` | Optional: conversion done, conflicts found and how settled. **Required for `calculated`**: the formula, e.g. `(14.50 + 3.20) × 0.79` |
 
-The `source` must be a page you opened and read in this run. Never a URL you remember, guess or build; a made-up URL counts as invented data.
-| `note` | Optional: conversion done, conflicts found and how settled |
+The `source` must be a page you opened and read in this run, logged in the journal for this product. Never a URL you remember, guess or build; a made-up URL counts as invented data.
+
+**Quotes are checked.** When the source page was saved as a snapshot (`worklog.py page --snapshot` / `--fetch`), `validate.py` looks for the quote on the saved page; a quote that isn't there fails gate G10. Supplier price and shipping cost must always be quoted from the saved chosen-supplier page, and at least 3 quotes per product must be verified this way. Spec values read from an image (spec table photo, size chart) can't be found in page text: save the page, quote what the image says, and add `"quote_from_image": true` with `"note": "spec image 3"`. Such quotes aren't counted as verified, so quote at least 3 other values that are in the page text. Never use `quote_from_image` for supplier price or shipping cost.
 
 ```json
 "evidence": {
-  "material": {"value": "Glass/Metal", "source": "https://...", "source_type": "supplier_spec_sheet", "confidence": "high", "checked_on": "2026-12-29", "note": "Also stated by second supplier; photos match"},
-  "product_weight": {"value": "1.6 kg", "source": "https://...", "source_type": "supplier_page", "confidence": "medium", "checked_on": "2026-12-29"}
+  "material": {"value": "Glass/Metal", "source": "https://...", "source_type": "supplier_spec_sheet", "confidence": "high", "checked_on": "2026-12-29", "quote": "Material: Glass + Metal", "note": "Also stated by second supplier; photos match"},
+  "product_weight": {"value": "1.6 kg", "source": "https://...", "source_type": "supplier_page", "confidence": "medium", "checked_on": "2026-12-29", "quote": "Package weight: 1.6kg"},
+  "landed_cost": {"value": "13.98 GBP", "source": "", "source_type": "calculated", "confidence": "high", "checked_on": "2026-12-29", "note": "(14.50 + 3.20) × 0.79"}
 }
 ```
 

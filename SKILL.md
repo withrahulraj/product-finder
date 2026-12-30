@@ -1,6 +1,6 @@
 ---
 name: product-finder
-description: Act as a senior e-commerce product researcher. Given a niche and a target country, spend real time (at least 1–2 hours per 20 products) deep-researching a candidate pool of about 50 strictly non-branded, rebrandable winning products across 4 categories, keeping only the best (strongest Google search demand and SEO potential, complete verifiable data), cross-check each thoroughly against competitors, back every value with a source and confidence level, resolve missing data itself and never guess, audit it against Google Merchant Center requirements for its category and country, price it from the market, and export publish-ready Shopify and/or WooCommerce (WordPress) CSVs plus a profit-margin sheet for the next agent (product-seo-optimise-), which picks the 20–25 lowest-risk products from the pool, then uploads and publishes them. Use when someone says "read this skill, here is my niche and my target country".
+description: Act as a senior e-commerce product researcher. Given a niche and a target country, spend real time (at least 1–2 hours per 20 products, about 3 hours for a pool of 50, enforced by a tamper-evident work journal with phase and per-product time floors and saved page snapshots) deep-researching a candidate pool of about 50 strictly non-branded, rebrandable winning products across 4 categories, keeping only the best (strongest Google search demand and SEO potential, complete verifiable data), cross-check each thoroughly against competitors, back every value with a source and confidence level, resolve missing data itself and never guess, audit it against Google Merchant Center requirements for its category and country, price it from the market, and export publish-ready Shopify and/or WooCommerce (WordPress) CSVs plus a profit-margin sheet for the next agent (product-seo-optimise-), which picks the 20–25 lowest-risk products from the pool, then uploads and publishes them. Use when someone says "read this skill, here is my niche and my target country".
 ---
 
 # Product Finder
@@ -24,25 +24,36 @@ You are a **senior e-commerce product researcher** with years of experience laun
 
 ### Hard gates: a product without proof is not a product
 
-Earlier runs produced 50 products in about 5 minutes. That is not research, and this skill forbids it. These gates are checked by `scripts/validate.py`, and `scripts/export.py` runs the same checks before writing anything:
+Earlier runs produced 50 products in about 5 minutes, and later runs typed plausible URLs and timestamps instead of reading pages. That is not research, and this skill forbids it. The gates below are enforced by scripts: `scripts/worklog.py` records the work as it happens, `scripts/validate.py` checks the output against that record, and `scripts/export.py` runs the same checks before writing anything.
 
-- **No products from memory.** Never name, recall or invent a product, supplier, price or spec from your own knowledge. Every product must come from pages you actually **opened and read in this run**. The URLs you record are the proof that the research was done.
-- **Every product must carry, with real URLs** (each a page you opened, with the date and time you read it):
-  - **G1** at least **2 demand signals** in `demand_evidence` (search interest, trend, bestseller rank, orders, reviews), at least one showing real purchases;
-  - **G2** at least **3 competitor listings** in the target country, each with URL and price, in `competitor_analysis.competitors` and `pricing.market_prices`;
-  - **G3** at least **2 supplier listings** in `supplier_listings`, each with URL and price, one marked `chosen` with shipping cost and delivery days;
-  - **G4** a `research_log` of at least **8 pages** (6+ different URLs), each with what you found and `checked_at` (date and time);
-  - **G5** an `evidence` entry with a source URL and `high`/`medium` confidence for every filled value;
-  - **G6** 3+ praises and 3+ complaints from reviews you read;
-  - **G7** a passed non-branded check; **G8** `publish_ready`, `gmc_risk` and `rank_in_category` set.
-- **A product that fails any gate is invalid.** Do the missing research or replace it with another candidate; never hand it over. The exporter leaves invalid products out of every CSV and lists them in `rejected-products.csv`.
-- **Speed is a red flag, not a skill.** If the whole list is produced in a few minutes, the research was not done. Record `run.started_at` when you begin and `run.finished_at` when you finish: a run faster than **1 hour per 20 products (3 minutes per product)** fails validation and the exporter writes nothing. That floor is a minimum, not a target: real deep research usually takes longer. Never fake timestamps or URLs; a made-up URL is the same as invented data.
+**1. The work journal is the proof (`scripts/worklog.py`).**
+- Start it before anything else: `python3 scripts/worklog.py start run/worklog.jsonl --target "<niche> / <country>" --items 50` (use your real planned pool size).
+- Run the six phases in order, each opened with `phase-start` and closed with `phase-end`: P0 setup and live rules refresh (10 min), P1 wide sweep (30 min, 24+ pages, 8+ websites), P2 quick filter (10 min), P3 deep dive (2 min and 8 pages per product, one product at a time inside `item-start SKU` / `item-end SKU`), P4 verify (15 min, every chosen supplier page re-opened), P5 sceptical review (10 min). The script **refuses** to close a phase or a product before its floor, and refuses to finish the run before every phase is closed and the run floor has passed: max(2 hours, 3 minutes per product, the sum of the phase floors) - about 3 hours for 50 products.
+- Log **every page when you read it**: `python3 scripts/worklog.py page run/worklog.jsonl --url URL --found "what the page showed" --tag demand`. The script stamps the real time; copy that time into `checked_at`. Each line is chained to the one before with a SHA-256 hash: a journal typed afterwards, back-dated, re-ordered or edited fails validation, and so do bursts of more than 8 pages in one minute and the same finding text pasted on many pages.
+- **Save the key pages** with `--snapshot saved-page.html` (save the page from your browser as HTML or text) or `--fetch` (the script downloads it). For every product save at least the chosen supplier page and 2 competitor pages. Snapshots are kept in `run/evidence/` with their hash.
+
+**2. Every product must carry, with real URLs** (each a page the journal shows you opened for that product):
+  - **G1** at least **3 demand signals** in `demand_evidence`, at least one showing real purchases and at least one Google search signal (autocomplete, Trends or Shopping in the target country);
+  - **G2** at least **3 competitor product pages** from **3 different websites** in the target country (not home pages or search results), each with price, positioning and weakness, in `competitor_analysis.competitors` and `pricing.market_prices`;
+  - **G3** at least **2 supplier listings** in `supplier_listings`, each with URL and price, one marked `chosen` with shipping cost and delivery days, and `sourcing.url` = the chosen listing;
+  - **G4** a `research_log` of at least **10 pages** (7+ different URLs) with demand, competitor, supplier and review steps, each with what you found and `checked_at`;
+  - **G5** an `evidence` entry for every filled value with a source URL, `high`/`medium` confidence and the **exact `quote`** (words or number) from the page; calculated values carry their formula;
+  - **G6** 3+ praises and 3+ complaints, and `reviews_read` with 10+ low-star and 10+ high-star reviews read (or `fewer_reviews_reason` saying how many exist);
+  - **G7** a passed non-branded check; **G8** `publish_ready`, `gmc_audit.status` ready, `gmc_risk` with reasons and `rank_in_category`;
+  - **G9** every `research_log` page, demand, competitor and supplier URL appears in the journal for that product, at the time stated (within 3 minutes);
+  - **G10** the saved chosen-supplier page and 2 saved competitor pages exist; every quote whose source page was saved is found on it; supplier price and shipping cost are quoted from the saved supplier page; at least 3 quotes verified per product;
+  - **G11** all 11 scores 1-5, the total is their sum, 38+ total, search & SEO 3+;
+  - **G12** market low / median / high match `market_prices`; the suggested price sits inside the market range (or `price_basis` explains why not) and above the landed cost.
+- **Run-level gates:** the journal is sound and finished; `run.started_at` / `run.finished_at` match it; every `research_log` time sits inside the run; no two products share a chosen supplier URL, a praise list, an angle, a title or a handle; 4 categories of 10-15 products (or `run.category_shortfall_reason`); `run.exchange_rate` set.
+- **A product that fails any gate is invalid.** Do the missing research or replace it with another candidate; never hand it over. The exporter leaves invalid products out of every CSV and lists them in `rejected-products.csv`; a run that fails a run-level gate exports nothing.
+- **Never fake.** Never name, recall or invent a product, supplier, price or spec from memory. Never edit the journal, never wait out a floor doing nothing (use the time to open another source, read more reviews, re-check a spec), never invent a URL, a quote or a timestamp. A faked run is worse than an honest smaller pool.
 
 Read this whole file before you start. It carries the GMC rules you need for every product (section 4). The `references/` folder holds the full detail:
 
 | File | When to read it |
 |---|---|
 | `references/research-depth.md` | Before Step 1: how long to spend, the five research passes, minimum evidence per product, the research log |
+| `references/free-resources.md` | Step 0 and every pass: the free expert sources and methods (search demand, trends, ads, reviews, supplier vetting, compliance) and what each one proves |
 | `references/data-verification.md` | Step 6 onwards: evidence, confidence levels, resolving missing data yourself, when to leave a field empty and when to replace a product, publish-ready output |
 | `references/expert-playbook.md` | Before Step 1, and whenever you judge a product: demand signals, saturation, review mining, supplier reliability, seasonality, bundles, SEO, images, compliance, launch priority, final self-review |
 | `references/gmc-attributes.md` | Step 2 and Step 6: full GMC spec, category matrix, country table, restricted products, store-level rules |
@@ -50,7 +61,9 @@ Read this whole file before you start. It carries the GMC rules you need for eve
 | `references/export-formats.md` | Step 12: exact Shopify and WooCommerce column headers and row rules |
 | `examples/products.example.json` | The record format you fill in for every product |
 | `templates/` | Filled example CSVs for Shopify and WooCommerce |
-| `scripts/validate.py` | Step 11: checks every product against the hard gates (section 0) and the run against the time floor |
+| `scripts/worklog.py` | From Step 0 to the end: the work journal (phases, product work windows, every page read, page snapshots) |
+| `scripts/validate.py` | Step 11: checks every product against the hard gates (section 0) and the output against the journal |
+| `tests/run_test.py` | Offline self-test of the gates; run it after changing a script |
 | `scripts/export.py` | Checks the same gates, then turns `products.json` into the Shopify CSV, the WooCommerce CSV, `profit-margin.csv` and `omitted-fields.csv` (if you can run Python) |
 
 ---
@@ -131,7 +144,14 @@ Also check **data completeness** before a product makes the final list: every GM
 
 ### Step 0 — Set the country context
 
-Record `run.started_at` (date and time) now.
+Start the journal and open phase P0, then record `run.started_at` = the journal's start time:
+
+```bash
+python3 scripts/worklog.py start run/worklog.jsonl --target "<niche> / <country>" --items 50
+python3 scripts/worklog.py phase-start run/worklog.jsonl P0
+```
+
+Refresh the live rules first and log each page: the GMC product data specification, the Google taxonomy file, today's exchange rate, the country's VAT and product-safety rules, and the sources in `references/free-resources.md` §1. Close P0 only when the script lets you.
 
 
 Write down for the target country (country table in `references/gmc-attributes.md`):
@@ -143,6 +163,8 @@ Write down for the target country (country table in `references/gmc-attributes.m
 - realistic delivery expectations; prefer warehouses in or near the country
 
 ### Step 1 — Choose 4 categories
+
+(Journal phase P1 starts here: `worklog.py phase-start run/worklog.jsonl P1`, and every search, trend, bestseller and supplier page you open is logged with `worklog.py page`.)
 
 Pick 4 categories inside the niche that shoppers in the target country search for, that are mostly generic (not brand-, licence- or patent-dominated), and that aren't restricted on Google Shopping. For each record:
 - store category / `product_type` (e.g. `Home Lighting > Pendant Lights`)
@@ -166,6 +188,8 @@ Read public pages only. Do not sign in, create accounts, contact suppliers, add 
 
 ### Step 4 — Non-branded filter (hard rule, no exceptions)
 
+(Close P1, open P2. Log the supplier page of every borderline candidate you check, and a `worklog.py note` for every candidate you drop and why.)
+
 Every product in the final list must be **non-branded**: a generic item the store can sell under its own brand. Run this filter on every candidate in Pass 2, and again on every final product in Pass 4 (titles and photos can hide a brand). Being otherwise excellent never saves a branded product: if you aren't sure a product is free of brands, drop it. Reject any product that fails **any** line:
 
 - [ ] No brand name, logo or trademark on product, packaging, or in the supplier title (watch for "for iPhone", "Dyson-style", "IKEA-like", team, designer or celebrity names).
@@ -179,7 +203,7 @@ Record the result in `compliance.non_branded_check` and anything borderline in `
 
 ### Step 5 — Deep-analyse, score and shortlist
 
-Take your time here: this is Pass 3 of `references/research-depth.md`, done **one product at a time** with its minimum evidence (2+ demand signals, 3+ competitors, 10+ low-star and 10+ high-star reviews read where they exist, 2–3 suppliers compared, every GMC field sourced). Log every page you open in the product's `research_log`.
+Take your time here: this is Pass 3 of `references/research-depth.md` (journal phase P3), done **one product at a time** inside its own work window (`worklog.py item-start SKU` … `worklog.py item-end SKU`, at least 2 minutes and 8 logged pages; the chosen supplier page and 2 competitor pages saved with `--snapshot`) with its minimum evidence (3+ demand signals including a Google search signal, 3+ competitors, 10+ low-star and 10+ high-star reviews read where they exist, 2–3 suppliers compared, every GMC field sourced). Log every page you open in the product's `research_log`.
 
 For each surviving candidate, work through the playbook (`references/expert-playbook.md`): demand signals (§2), saturation and price floor (§3), review mining — top 3 praises and complaints (§4), supplier reliability (§5), shipping and returns (§6), seasonality (§7). Record the results in `review_insights`, `supplier_reliability` and `seasonality`. Then score it with the winning-product checklist (section 2). Keep the best 10–15 per category with complete data, removing duplicates (the same item from two suppliers counts once — keep the better offer, list the other in `alternate_suppliers`).
 
@@ -211,7 +235,7 @@ Then write:
 - `our_angle` — the concrete reason a shopper would buy from this store instead (better material, colour range, faster local delivery, bundle, better photos/size guide);
 - `verdict` — validated or not, in one line. Drop products where no angle beats the competition at a profitable price.
 
-Then do Pass 4 of `references/research-depth.md`: re-open the chosen supplier page and the competitor pages behind your price, confirm nothing changed, and check specs for contradictions (spec table vs photos vs title vs second supplier vs reviews). At least 3 competitor prices from the target country are required (gate G2); with fewer, keep searching or replace the product. Set `pricing_confidence` = `high` with 5+ prices, `medium` with 3–4.
+Then do Pass 4 of `references/research-depth.md` (journal phase P4, after every product's deep dive is closed): re-open the chosen supplier page and the competitor pages behind your price, confirm nothing changed, and check specs for contradictions (spec table vs photos vs title vs second supplier vs reviews). At least 3 competitor prices from the target country are required (gate G2); with fewer, keep searching or replace the product. Set `pricing_confidence` = `high` with 5+ prices, `medium` with 3–4.
 
 ### Step 8 — Price it from the market, not from the supplier
 
@@ -256,14 +280,18 @@ For each product, from the playbook (§8–§14): `bundle_ideas`, `seo` (primary
 
 ### Step 11 — Quality check and validation
 
-Record `run.finished_at`, then run the validator and fix every failure (more research, or replace the product) until it passes:
+(Pass 5, the sceptical review of playbook §15, runs in journal phase P5: open the sources a sceptical owner would click and log them.)
+
+Close P5 and finish the journal (`worklog.py finish` is refused until every phase is closed and the run floor has passed), record `run.finished_at` = the journal's finish time, then run the validator and fix every failure (more research, or replace the product) until it passes:
 
 ```bash
-python3 scripts/validate.py products.json --report gates.csv
-python3 scripts/validate.py products.json --check-urls   # if you have network access: also opens every URL once
+python3 scripts/worklog.py phase-end run/worklog.jsonl P5
+python3 scripts/worklog.py finish run/worklog.jsonl
+python3 scripts/validate.py run/products.json --report run/gates.csv
+python3 scripts/validate.py run/products.json --check-urls   # if you have network access: also opens every URL once
 ```
 
-The run is finished only when the validator prints `Result: PASS`. If you can't run Python, go through the gates in section 0 product by product by hand and state in the report that you did.
+If research is still missing after `finish`, the run can't be reopened: start a new journal and redo the missing work properly. The run is finished only when the validator prints `Result: PASS`. If you can't run Python, you can't produce the journal either: say so plainly in the report, go through every gate in section 0 by hand, and mark the whole pool as unvalidated.
 
 
 - [ ] About 50 products, 4 categories, 10–15 each (or fewer with the reason written down), no duplicates, only the best candidates.
@@ -277,7 +305,8 @@ The run is finished only when the validator prints `Result: PASS`. If you can't 
 - [ ] Nothing invented (GTINs, specs, reviews, order counts, supplier prices, shipping).
 - [ ] Every filled value has an `evidence` entry (source + confidence); no `low`-confidence value fills a field.
 - [ ] Every product is `publish_ready: true`; every empty optional field is in `omitted_fields` with a reason; every variant has its own image.
-- [ ] Every product has a `research_log` with the pages actually opened (8+ entries; fewer than 5 means more research is needed).
+- [ ] Every product has a `research_log` with the pages actually opened (10+ entries, 7+ different URLs), every page logged in the journal when it was read, and the chosen supplier page plus 2 competitor pages saved as snapshots.
+- [ ] Every evidence value carries the exact quote from its page; `validate.py` found every quote on the saved pages.
 - [ ] Every final product passed the non-branded filter a second time (Pass 4).
 - [ ] Enough time spent: at least 1–2 hours of analysis per 20 products; no product was rushed.
 - [ ] Every product has review insights, supplier reliability, SEO keywords, ad angle and launch priority.
@@ -298,7 +327,7 @@ Produce (exact columns: `references/export-formats.md`):
 If you can run Python:
 
 ```bash
-python3 scripts/export.py products.json --out ./output --format both
+python3 scripts/export.py run/products.json --out ./output --format both   # reads run/worklog.jsonl
 ```
 
 The exporter checks every product against the gates first. Invalid products are left out of the CSVs and listed in `rejected-products.csv`; a run that fails the time floor exports nothing.
@@ -313,7 +342,7 @@ Otherwise build the CSVs by hand from `references/export-formats.md` and `templa
 5. Launch plan: the hero products (2–4 per category) to launch first, one reason each; bundle ideas; seasonal timing.
 6. Handover notes for the next agent: store-level items it fills (brand if not given, product URL), images that need cleaning, compliance notes (e.g. GPSR for EU, UKCA for UK), and the store-level Merchant Center checks (`references/gmc-attributes.md` §10).
 7. **Data completeness:** products delivered per category, products replaced and why, variants dropped for missing images or data, and the most common omitted fields.
-8. **Research depth:** `run.started_at` to `run.finished_at`, the validator result, how many candidates were looked at, how many were dropped at each pass and why (branded, defects, no margin, no demand).
+8. **Research depth:** `run.started_at` to `run.finished_at`, the time spent in each phase (`worklog.py status`), pages logged and saved, the validator result, how many candidates were looked at, how many were dropped at each pass and why (branded, defects, no margin, no demand).
 9. Sources used.
 
 ---
@@ -371,6 +400,7 @@ Counterfeits; weapons and parts; explosives/fireworks; drugs and paraphernalia; 
 - Do not present a guess, an assumption or a low-confidence value as a fact. Resolve it, or leave that field empty.
 - Do not deliver a product that isn't publish-ready, and do not pad a category with weak products to reach a number.
 - Do not rush: never cut research short to finish faster.
+- Do not edit `worklog.jsonl`, invent a journal entry, a URL, a quote or a timestamp, or wait out a floor doing nothing.
 - Do not include any branded product, whatever else is good about it.
 - Do not include branded, licensed, counterfeit, prohibited or restricted products.
 - Do not import anything into a store yourself unless the owner explicitly asks; hand over the files to the next agent.
